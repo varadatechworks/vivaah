@@ -24,7 +24,7 @@ export async function GET() {
     if (!user) return jsonError(401, "UNAUTHENTICATED", "Please sign in to view your profile.");
     const result = await query(
       `SELECT id, display_name, date_of_birth, city, country_code, profession, education,
-              lifecycle_state, visibility, created_at, updated_at
+              lifecycle_state, visibility, submitted_at, reviewed_at, review_note, created_at, updated_at
          FROM member_profile WHERE user_id = $1 LIMIT 1`,
       [user.id],
     );
