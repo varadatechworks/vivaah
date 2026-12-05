@@ -5,13 +5,13 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 | Area | State | Evidence / remaining gap |
 |---|---|---|
 | Product BRD and architecture | Baseline | Five independent matching dimensions and privacy requirements documented; DPIA pending |
-| Premium web | UI prototype | Responsive editorial UI; not yet wired end-to-end to APIs |
+| Premium web | UI + initial auth/onboarding integration | Responsive editorial homepage; email OTP sign-in and first-profile creation connected to auth/profile APIs; discovery, matching, consent and profile management still need full UI integration |
 | Mobile | Expo UI starter | Five tabs; auth/API integration and device QA pending |
 | PostgreSQL | Server client and migrations | Pool/transaction helper and migrations 0001–0008 committed; no staging DB execution verified |
-| Authentication | Implemented in source | Email OTP, bounded body, origin checks, hashed sessions, logout and session inventory/revoke-all; account recovery/device labels pending |
+| Authentication | API + initial web flow | Email OTP, bounded body, origin checks, hashed sessions, logout and session inventory/revoke-all; homepage sign-in and profile creation flow connected; account recovery/device labels and browser E2E pending |
 | Browser security | Configured in source | CSP, HSTS in production and baseline headers; deployed behavior not verified |
 | Rate limiting | Partial | OTP destination/IP caps and report cap; shared distributed limiter and discovery abuse limits pending |
-| Profile/preferences | API implemented in source | Owner-scoped profile and preferences; UI wiring and lifecycle moderation pending |
+| Profile/preferences | API + initial onboarding | Owner-scoped profile and preferences APIs; first-profile onboarding saves basic details with discovery off by default; preference editor, profile edit and lifecycle moderation pending |
 | Consent/privacy | API implemented in source | Consent receipts/withdrawal and Social Connect category controls; deletion propagation pending |
 | Matching | Partial | Preference fit and consent-aware helpers; full dimension ranking and explanations pending |
 | Social Connect | Partial | Mutual-consent overlap endpoint; provider OAuth/ingestion pending |
@@ -31,7 +31,7 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 - Added moderator-only report queue with bounded pagination and access audit.
 - Added moderator-only report status updates with required resolution notes for closure.
 - No public role assignment endpoint; initial super-admin bootstrap is a deliberate operator-controlled SQL action.
-- Extended CI migration loop and updated database/API/security documentation.
+- Extended CI migration loop and updated database/API/security documentation.\n- Added bounded JSON parsing to profile, preferences and consent writes, with explicit content-type and payload-size errors.\n- Added homepage email OTP sign-in and first-profile onboarding; visibility defaults to private and discovery remains opt-in.\n- MFA enrollment now requires a recent sign-in and cannot repeatedly reset an active pending enrollment.
 
 ## Security and privacy invariants
 
@@ -43,12 +43,12 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 
 ## Next implementation sequence
 
-1. Complete admin enrollment/step-up UI, role lifecycle UI, appeals and moderation notifications; verify lockout, recovery-code single-use and replay behavior in integration tests.
-2. Wire member onboarding, profile, preferences, consent and discovery screens to real APIs.
-3. Implement privacy export/deletion/retention jobs and private media upload scanning.
-4. Implement dimension-specific horoscope, social, AI and self-declared values modules with provenance and consent.
-5. Implement mutual-interest messaging, Family Connect and notification preferences.
-6. Implement payment ledger, signed webhooks, refunds and reconciliation if subscriptions remain in scope.
-7. Run CI, staging migration, API/IDOR/CSRF tests, web/mobile E2E, accessibility, load and independent security review.
+1. Complete admin enrollment/step-up UI, role lifecycle UI, appeals and moderation notifications; verify lockout, recovery-code single-use and replay behavior in integration tests.\n2. Complete member profile edit, partner-preference editor, consent dashboard and discovery UI, with browser E2E tests.
+3. Wire remaining member profile, preferences, consent and discovery screens to real APIs.
+4. Implement privacy export/deletion/retention jobs and private media upload scanning.
+5. Implement dimension-specific horoscope, social, AI and self-declared values modules with provenance and consent.
+6. Implement mutual-interest messaging, Family Connect and notification preferences.
+7. Implement payment ledger, signed webhooks, refunds and reconciliation if subscriptions remain in scope.
+8. Run CI, staging migration, API/IDOR/CSRF tests, web/mobile E2E, accessibility, load and independent security review.
 
 Do not report 98% completion or production readiness until every requirement has implementation and passing verification evidence.
