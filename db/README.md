@@ -6,17 +6,17 @@ Apply migrations in lexical order using a PostgreSQL database dedicated to the e
 2. `db/migrations/0002_identity_consent_hardening.sql`
 3. `db/migrations/0003_contact_verification_discovery.sql`
 4. `db/migrations/0004_member_safety.sql`
+5. `db/migrations/0005_admin_moderation.sql`
 
 Example:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0001_core.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0002_identity_consent_hardening.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0003_contact_verification_discovery.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0004_member_safety.sql
+for migration in db/migrations/000*.sql; do
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+done
 ```
 
-Run the migration regression script against a disposable database after migrations 0001 and 0002 (it remains compatible after 0003):
+Run the migration regression script against a disposable database after migrations 0001 and 0002 (it remains compatible after later migrations):
 
 ```bash
 psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/tests/0002_identity_consent_hardening.sql
@@ -36,5 +36,7 @@ HAVING count(*) > 1;
 Resolve duplicates through an audited account-recovery process before creating the unique index. Do not automatically merge identities.
 
 Migration 0002 preserves historical Social Connect grants and allows a new grant after withdrawal. A single active grant per user/category/purpose is enforced by a partial unique index.
+
+Migration 0005 creates role assignments and a moderation audit trail. It deliberately does not grant any role automatically. Bootstrap the first super-admin only after out-of-band identity verification, using the reviewed SQL comment at the end of that migration. Role assignment is an operator-controlled database action, not a public API.
 
 A migration file being committed does not mean it has been applied. Track applied versions in the deployment's migration runner and verify each environment independently.
