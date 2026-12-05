@@ -6,12 +6,14 @@ All member endpoints require an authenticated opaque session cookie unless expli
 
 | Method | Endpoint | State |
 |---|---|---|
-| POST | /api/v1/auth/otp/request | Email OTP, expiry, resend invalidation, destination/IP caps, Resend adapter, trusted Origin and JSON checks |
-| POST | /api/v1/auth/otp/verify | Atomic consume, attempt limits, trusted Origin, active account and hashed session |
+| POST | /api/v1/auth/otp/request | Email OTP, expiry, resend invalidation, destination/IP caps, Resend adapter, trusted Origin and bounded JSON checks |
+| POST | /api/v1/auth/otp/verify | Atomic consume, attempt limits, trusted Origin, bounded JSON, active account and hashed session |
 | GET | /api/v1/auth/me | Validates non-revoked, unexpired session |
 | POST | /api/v1/auth/logout | Revokes current session and clears cookie |
+| GET | /api/v1/auth/sessions | Lists up to 20 active sessions for the signed-in member; identifies current session without exposing IP/device fingerprints |
+| DELETE | /api/v1/auth/sessions | Revokes all active sessions for the signed-in member and clears the current cookie |
 
-OTP request accepts an email; verification accepts email and code. OTPs are never returned by the API. Delivery requires RESEND_API_KEY and AUTH_EMAIL_FROM; hashing requires a random OTP_PEPPER of at least 32 characters. OTP endpoints require same-origin Origin and JSON content type; oversized declared request bodies are rejected.
+OTP request accepts an email; verification accepts email and code. OTPs are never returned by the API. Delivery requires RESEND_API_KEY and AUTH_EMAIL_FROM; hashing requires a random OTP_PEPPER of at least 32 characters. OTP endpoints require same-origin Origin and JSON content type; a streaming reader enforces the 2 KB request body limit.
 
 ## Profile and consent
 
