@@ -9,7 +9,7 @@ export async function GET() {
     const user = await currentUser();
     if (!user) return jsonError(401, "UNAUTHENTICATED", "Please sign in first.");
     const roles = await query<{role:string}>(
-      "SELECT role FROM admin_role_assignment WHERE user_id=$1 AND revoked_at IS NULL ORDER BY CASE role WHEN 'super_admin' THEN 3 WHEN 'moderator' THEN 2 ELSE 1 END DESC LIMIT 1",
+      "SELECT role FROM admin_role_assignment WHERE user_id=$1 AND revoked_at IS NULL AND role IN ('super_admin','moderator') ORDER BY CASE role WHEN 'super_admin' THEN 3 WHEN 'moderator' THEN 2 ELSE 1 END DESC LIMIT 1",
       [user.id],
     );
     if (!roles.rows[0]) return jsonError(403, "ADMIN_ACCESS_REQUIRED", "This account does not have an administrator role.");
