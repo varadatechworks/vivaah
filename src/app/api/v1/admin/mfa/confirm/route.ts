@@ -27,9 +27,9 @@ export async function POST(request: Request) {
       const counter = totpCounterForCode(decryptTotpSecret(factor), parsed.value.code);
       if (counter === null) {
         await client.query(
-          \`UPDATE admin_mfa_factor SET failed_attempts=CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN 1 ELSE LEAST(failed_attempts+1,10) END,
+          `UPDATE admin_mfa_factor SET failed_attempts=CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN 1 ELSE LEAST(failed_attempts+1,10) END,
             locked_until=CASE WHEN (CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN 1 ELSE failed_attempts+1 END)>=5 THEN now()+interval '10 minutes' ELSE NULL END,
-            updated_at=now() WHERE user_id=$1\`,
+            updated_at=now() WHERE user_id=$1`,
           [user.id],
         );
         return { status: "invalid" as const };
