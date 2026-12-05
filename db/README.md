@@ -7,8 +7,8 @@ Apply migrations in lexical order using a PostgreSQL database dedicated to the e
 3. `db/migrations/0003_contact_verification_discovery.sql`
 4. `db/migrations/0004_member_safety.sql`
 5. `db/migrations/0005_admin_moderation.sql`
-6. `db/migrations/0006_admin_mfa.sql
-7. `0007_admin_mfa_replay_guard.sql``
+6. `db/migrations/0006_admin_mfa.sql`
+7. `db/migrations/0007_admin_mfa_replay_guard.sql`
 
 Example:
 
@@ -40,5 +40,7 @@ Resolve duplicates through an audited account-recovery process before creating t
 Migration 0002 preserves historical Social Connect grants and allows a new grant after withdrawal. A single active grant per user/category/purpose is enforced by a partial unique index.
 
 Migration 0005 creates role assignments and a moderation audit trail. It deliberately does not grant any role automatically. Bootstrap the first super-admin only after out-of-band identity verification, using the reviewed SQL comment at the end of that migration. Role assignment is an operator-controlled database action, not a public API.
+
+Migration 0006 stores encrypted TOTP factors and per-session step-up timestamps. Migration 0007 adds monotonic TOTP counter tracking to reject replayed authenticator codes.
 
 A migration file being committed does not mean it has been applied. Track applied versions in the deployment's migration runner and verify each environment independently.
