@@ -16,7 +16,7 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 | Matching | Partial | Preference fit and consent-aware helpers; full dimension ranking and explanations pending |
 | Social Connect | Partial | Mutual-consent overlap endpoint; provider OAuth/ingestion pending |
 | Member safety | API implemented in source | Block/unblock and report submission |
-| Admin RBAC | Partial implementation | Role assignments, support/moderator/super_admin rank checks, no public role-grant endpoint; operator bootstrap required |
+| Admin RBAC | Partial implementation | Role assignments and server-side role ranking; MFA enrollment/confirmation/session verification routes and encrypted TOTP secret source added; migration 0006 committed. End-to-end MFA tests, recovery codes, role lifecycle and verified CI remain pending |
 | Admin moderation | API implemented in source | Moderator-only report queue, status transitions and admin audit events; MFA, assignment UI, appeals and notifications pending |
 | Horoscope / AI / values | Not implemented | Separate engines/questionnaire and privacy review required; values must remain self-declared |
 | Messaging / Family Connect | Not implemented | Mutual-interest state machine, secure chat and scoped family delegation pending |
@@ -43,7 +43,7 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 
 ## Next implementation sequence
 
-1. Add admin MFA/step-up, role lifecycle UI, appeals and moderation notifications.
+1. Complete MFA failure throttling/replay protection, recovery codes, role lifecycle UI, appeals and moderation notifications.
 2. Wire member onboarding, profile, preferences, consent and discovery screens to real APIs.
 3. Implement privacy export/deletion/retention jobs and private media upload scanning.
 4. Implement dimension-specific horoscope, social, AI and self-declared values modules with provenance and consent.
