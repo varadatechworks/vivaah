@@ -49,7 +49,9 @@ export async function readJsonLimited<T>(request: Request, maxBytes: number): Pr
 }
 
 export function clientIp(request: Request): string | null {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || null;
-  return request.headers.get("x-real-ip");
+  // Only consume a single-hop address supplied by a trusted edge/proxy that
+  // overwrites the header. Never trust the client-controlled X-Forwarded-For chain.
+  const address = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-real-ip");
+  if (!address || address.length > 64 || !/^[0-9a-fA-F:.]+$/.test(address)) return null;
+  return address;
 }
