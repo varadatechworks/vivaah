@@ -41,6 +41,6 @@ Migration 0002 preserves historical Social Connect grants and allows a new grant
 
 Migration 0005 creates role assignments and a moderation audit trail. It deliberately does not grant any role automatically. Bootstrap the first super-admin only after out-of-band identity verification, using the reviewed SQL comment at the end of that migration. Role assignment is an operator-controlled database action, not a public API.
 
-Migration 0006 stores encrypted TOTP factors and per-session step-up timestamps. Migration 0007 adds monotonic TOTP counter tracking to reject replayed authenticator codes.
+Migration 0006 stores encrypted TOTP factors and per-session step-up timestamps. Migration 0007 adds monotonic TOTP counter tracking to reject replayed authenticator codes. Migration 0008 stores only SHA-256 hashes of one-time recovery codes; plaintext codes are shown only during enrollment or a fresh-MFA-gated rotation.
 
 A migration file being committed does not mean it has been applied. Track applied versions in the deployment's migration runner and verify each environment independently.
