@@ -48,7 +48,8 @@ export async function POST(request: Request) {
   if (!parsed.ok) return jsonError(parsed.tooLarge ? 413 : 400, parsed.tooLarge ? "REQUEST_TOO_LARGE" : "INVALID_JSON", "Submit a valid profile update.");
   const body = parsed.value;
 
-  if (!validText(body.displayName, 80)) return jsonError(400, "INVALID_DISPLAY_NAME", "Enter a display name up to 80 characters.");
+  const displayName = body.displayName;
+  if (!validText(displayName, 80)) return jsonError(400, "INVALID_DISPLAY_NAME", "Enter a display name up to 80 characters.");
   if (body.dateOfBirth !== undefined && body.dateOfBirth !== null && !validDateOfBirth(body.dateOfBirth)) {
     return jsonError(400, "INVALID_DATE_OF_BIRTH", "Enter a valid date of birth. Members must be at least 18 years old.");
   }
@@ -102,7 +103,7 @@ export async function POST(request: Request) {
          RETURNING id, display_name, date_of_birth, city, country_code, profession, education,
                    lifecycle_state, visibility, submitted_at, reviewed_at, review_note, created_at, updated_at`,
         [
-          user.id, body.displayName.trim(), body.dateOfBirth ?? null,
+          user.id, displayName.trim(), body.dateOfBirth ?? null,
           typeof body.city === "string" ? body.city.trim() : null,
           typeof body.countryCode === "string" ? body.countryCode.toUpperCase() : null,
           typeof body.profession === "string" ? body.profession.trim() : null,
