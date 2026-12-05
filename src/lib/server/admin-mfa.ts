@@ -34,7 +34,7 @@ export function decryptTotpSecret(row: { secret_ciphertext: string; secret_iv: s
   return Buffer.concat([decipher.update(Buffer.from(row.secret_ciphertext, "base64")), decipher.final()]).toString("utf8");
 }
 export function totpCounterForCode(secret: string, code: unknown, now = Date.now()): number | null {
-  if (typeof code !== "string" || !/^\\d{6}$/.test(code)) return null;
+  if (typeof code !== "string" || !/^\d{6}$/.test(code)) return null;
   const key = base32Decode(secret), counter = Math.floor(now / 30000);
   for (let drift = -1; drift <= 1; drift++) {
     const candidate = counter + drift; if (candidate < 0) continue;
