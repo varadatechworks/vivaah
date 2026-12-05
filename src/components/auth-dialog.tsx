@@ -1,5 +1,6 @@
 "use client";
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { ArrowRight, CheckCircle2, LoaderCircle, X } from "lucide-react";
 type Step = "email" | "code" | "profile" | "complete";
 async function readError(response: Response): Promise<string> {
