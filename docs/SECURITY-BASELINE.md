@@ -1,6 +1,6 @@
 # Vivaah AI — Security baseline and threat model
 
-Version 1.3 | Updated 2026-12-06 | Engineering working document
+Version 1.4 | Updated 2026-12-06 | Engineering working document
 
 This document records source controls and remaining release work. It is not a penetration-test report, legal opinion or security certification.
 
@@ -17,10 +17,10 @@ Protect member identity/contact details, profile attributes, private photos, con
 | Session | Opaque random token, SHA-256 digest, HttpOnly/SameSite/Secure cookie, expiry/revocation, session inventory and revoke-all | Idle timeout, device labels, recovery and native auth |
 | CSRF | Exact Origin checks for OTP and cookie-authenticated writes | Proxy/CDN and mobile contract tests |
 | Rate limits | OTP destination/IP caps and report account cap | Shared distributed limiter and discovery throttles |
-| Member authorization | Owner-scoped APIs, visibility, consent, mutual block checks | Full IDOR regression matrix |
+| Member authorization | Owner-scoped APIs, visibility, consent, mutual block checks; active profile edits return to review before discovery | Full IDOR regression matrix |
 | Admin RBAC/MFA | Database role assignments and ranked role resolution; encrypted TOTP secrets (AES-256-GCM), fresh-sign-in enrollment guard, 10-minute enrollment expiry, five-failure/10-minute lockout, atomic replay-counter consumption, SHA-256-hashed one-time recovery codes, fresh-MFA-gated recovery rotation and 12-hour session step-up; initial admin setup/queue UI | Role lifecycle workflow, integration verification and access review |
-| Moderation | Moderator-only queue/status APIs and initial queue UI; resolution note required; access/status audit events | Appeals, notifications, retention and operational controls |
-| Database | Parameterized SQL, FK/check/index constraints and migration tests | Apply migrations, backup/restore and least-privilege role |
+| Moderation | Moderator-only report and profile review queues; approval/changes-requested require review notes; profile review event ledger and admin audit events | Appeals, notifications, retention and operational controls |
+| Database | Parameterized SQL, FK/check/index constraints and migration tests; profile review state transitions are audited | Apply migrations, backup/restore and least-privilege role |
 | Supply chain | Dependabot and scheduled CodeQL workflows | Confirm workflow execution, lockfile, SBOM and audit gate |
 
 ## Threat model
