@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
-import { ArrowRight, BadgeCheck, Bookmark, ChevronRight, Heart, Instagram, Linkedin, LockKeyhole, ShieldCheck, Sparkles, Users, Facebook, Compass, SlidersHorizontal, Star } from "lucide-react";
+import { AuthDialog } from "@/components/auth-dialog";
+import { ArrowRight, BadgeCheck, Bookmark, ChevronRight, Heart, Instagram, Linkedin, LockKeyhole, ShieldCheck, Sparkles, Facebook } from "lucide-react";
 
 const tabs = ["For you", "Horoscope", "Social Connect", "AI Compatibility", "Ideology & Values"];
 const overlaps = [
@@ -29,5 +30,5 @@ export default function Home(){
  <small className="disclaimer">All counts and lists are fictional preview data. Live social capabilities depend on official provider APIs, permissions and platform review.</small></div></section>
  <section className="closing wrap" id="membership"><div><div className="eyebrow">INTELLIGENCE WITH EMPATHY</div><h2>Compatibility is more than a <em>number.</em></h2><p>Vivaah brings your priorities, values and aspirations into the conversation. Recommendations should be understandable, thoughtful and always in your control.</p></div><div className="closingcard"><Heart/><h3>Room for family.<br/><em>Always your choice.</em></h3><p>Invite people who matter, share selected details and keep control over every permission.</p><a href="#join">Explore Family Connect ↗</a></div></section>
  <section className="cta wrap" id="join"><div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Make space for <em>something real.</em></h2><p>Create a profile that feels like you. Discover introductions with more meaning.</p><a className="btn dark" href="#login">Create your profile <ArrowRight size={16}/></a><small>Designed for adults. Built around trust, consent and choice.</small></section>
- <footer className="wrap"><a className="brand" href="#"><i>v.</i><span>vivaah<sup>AI</sup><small>MEANINGFUL BY DESIGN</small></span></a><p>Where compatibility meets commitment.</p><span>© 2026 Vivaah AI</span></footer></main>;
+ <footer className="wrap"><a className="brand" href="#"><i>v.</i><span>vivaah<sup>AI</sup><small>MEANINGFUL BY DESIGN</small></span></a><p>Where compatibility meets commitment.</p><span>© 2026 Vivaah AI</span></footer><AuthDialog/></main>;
 }
