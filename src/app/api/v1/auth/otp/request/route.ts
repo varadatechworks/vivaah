@@ -2,11 +2,18 @@ import { randomUUID } from "node:crypto";
 import { transaction } from "@/lib/server/db";
 import { sendSignInCode } from "@/lib/server/email";
 import { jsonError, jsonOk, clientIp } from "@/lib/server/http";
+import { hasTrustedOrigin } from "@/lib/server/origin";
 import { generateOtp, hashOtp, normalizeEmail, requestFingerprint } from "@/lib/server/security";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  if (!hasTrustedOrigin(request)) return jsonError(403, "UNTRUSTED_ORIGIN", "This request could not be verified.");
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return jsonError(415, "UNSUPPORTED_MEDIA_TYPE", "Submit the request as JSON.");
+  }
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > 2048) return jsonError(413, "REQUEST_TOO_LARGE", "The request is too large.");
   let body: { email?: unknown };
   try { body = await request.json(); } catch { return jsonError(400, "INVALID_JSON", "Please submit a valid request."); }
   const email = normalizeEmail(body.email);
@@ -39,10 +46,7 @@ export async function POST(request: Request) {
          ON CONFLICT (email) DO NOTHING`,
         [email],
       );
-      const user = await client.query(
-        "SELECT id, status FROM app_user WHERE lower(email) = $1",
-        [email],
-      );
+      const user = await client.query("SELECT id, status FROM app_user WHERE lower(email) = $1", [email]);
       if (!user.rows[0] || ["suspended", "deleted", "deletion_requested"].includes(user.rows[0].status)) return false;
 
       const recentIp = await client.query(
