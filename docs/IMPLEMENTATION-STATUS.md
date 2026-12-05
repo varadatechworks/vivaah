@@ -7,7 +7,7 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 | Product BRD and architecture | Baseline | Five independent matching dimensions and privacy requirements documented; DPIA pending |
 | Premium web | UI prototype | Responsive editorial UI; not yet wired end-to-end to APIs |
 | Mobile | Expo UI starter | Five tabs; auth/API integration and device QA pending |
-| PostgreSQL | Server client and migrations | Pool/transaction helper and migrations 0001–0005 committed; no staging DB execution verified |
+| PostgreSQL | Server client and migrations | Pool/transaction helper and migrations 0001–0007 committed; no staging DB execution verified |
 | Authentication | Implemented in source | Email OTP, bounded body, origin checks, hashed sessions, logout and session inventory/revoke-all; account recovery/device labels pending |
 | Browser security | Configured in source | CSP, HSTS in production and baseline headers; deployed behavior not verified |
 | Rate limiting | Partial | OTP destination/IP caps and report cap; shared distributed limiter and discovery abuse limits pending |
@@ -16,7 +16,7 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 | Matching | Partial | Preference fit and consent-aware helpers; full dimension ranking and explanations pending |
 | Social Connect | Partial | Mutual-consent overlap endpoint; provider OAuth/ingestion pending |
 | Member safety | API implemented in source | Block/unblock and report submission |
-| Admin RBAC | Partial implementation | Role assignments and server-side role ranking; MFA enrollment/confirmation/session verification routes and encrypted TOTP secret source added; migration 0006 committed. End-to-end MFA tests, recovery codes, role lifecycle and verified CI remain pending |
+| Admin RBAC | Partial implementation | Role assignments and server-side role ranking; encrypted TOTP enrollment/confirmation/session step-up; 10-minute enrollment expiry; five-failure/10-minute lockout; atomic replay-counter consumption; migration 0007 and RFC-based unit tests committed. Recovery codes, admin UI, role lifecycle, staging DB execution and successful CI remain pending |
 | Admin moderation | API implemented in source | Moderator-only report queue, status transitions and admin audit events; MFA, assignment UI, appeals and notifications pending |
 | Horoscope / AI / values | Not implemented | Separate engines/questionnaire and privacy review required; values must remain self-declared |
 | Messaging / Family Connect | Not implemented | Mutual-interest state machine, secure chat and scoped family delegation pending |
@@ -37,13 +37,13 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 
 - Never trust client-supplied user IDs, roles, consent flags, match scores or payment state.
 - No sensitive trait inference from social data or photos; Ideology & Values remains optional, self-declared and private.
-- Admin MFA/step-up must be completed before production use of moderation.
+- Admin MFA/step-up is enforced by the moderation authorization helper; production use still requires successful CI/staging verification and recovery/operational procedures.
 - Report content is only returned to moderator-ranked roles; support role has no case-detail access.
 - Keep API responses non-cacheable and all cookie-authenticated writes same-origin protected.
 
 ## Next implementation sequence
 
-1. Complete MFA failure throttling/replay protection, recovery codes, role lifecycle UI, appeals and moderation notifications.
+1. Complete MFA recovery codes, admin enrollment/step-up UI, role lifecycle UI, appeals and moderation notifications; verify brute-force/replay behavior in integration tests.
 2. Wire member onboarding, profile, preferences, consent and discovery screens to real APIs.
 3. Implement privacy export/deletion/retention jobs and private media upload scanning.
 4. Implement dimension-specific horoscope, social, AI and self-declared values modules with provenance and consent.
