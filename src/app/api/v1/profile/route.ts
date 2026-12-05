@@ -39,12 +39,14 @@ export async function POST(request: Request) {
   const user = await currentUser();
   if (!user) return jsonError(401, "UNAUTHENTICATED", "Please sign in to update your profile.");
 
-  let body: {
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return jsonError(415, "UNSUPPORTED_MEDIA_TYPE", "Submit the request as JSON.");
+  const parsed = await readJsonLimited<{
     displayName?: unknown; dateOfBirth?: unknown; city?: unknown;
     countryCode?: unknown; profession?: unknown; education?: unknown;
     visibility?: unknown;
-  };
-  try { body = await request.json(); } catch { return jsonError(400, "INVALID_JSON", "Please submit a valid request."); }
+  }>(request, 8192);
+  if (!parsed.ok) return jsonError(parsed.tooLarge ? 413 : 400, parsed.tooLarge ? "REQUEST_TOO_LARGE" : "INVALID_JSON", "Submit a valid profile update.");
+  const body = parsed.value;
 
   if (!validText(body.displayName, 80)) return jsonError(400, "INVALID_DISPLAY_NAME", "Enter a display name up to 80 characters.");
   if (body.dateOfBirth !== undefined && body.dateOfBirth !== null && !validDateOfBirth(body.dateOfBirth)) {
