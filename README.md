@@ -20,6 +20,8 @@ The mobile starter runs separately from apps/mobile. Mobile authentication/API i
 - POST /api/v1/auth/otp/verify with email and code
 - GET /api/v1/auth/me
 - POST /api/v1/auth/logout
+- GET /api/v1/auth/sessions (list active sessions)
+- DELETE /api/v1/auth/sessions (revoke all sessions)
 
 OTP is emailed through Resend and never returned by the API. Production requires a verified sender and random OTP_PEPPER of at least 32 characters. OTP request/verification require same-origin Origin and JSON content type.
 
@@ -39,7 +41,7 @@ Cookie-authenticated writes require same-origin Origin. Responses are no-store. 
 
 ## Security
 
-Next.js configures CSP, HSTS in production, clickjacking denial, MIME sniffing protection, referrer and permissions policies. Opaque hashed sessions, OTP attempt limits, same-origin checks and server-side ownership/consent checks are implemented in source. Read docs/SECURITY-BASELINE.md for threat model, residual risks and release gates. These controls have not yet been independently tested or verified in deployment.
+Next.js configures CSP, HSTS in production, clickjacking denial, MIME sniffing protection, referrer and permissions policies. Opaque hashed sessions, OTP attempt limits, bounded OTP request bodies, session inventory/revocation, same-origin checks and server-side ownership/consent checks are implemented in source. Dependabot and CodeQL workflows are configured. Read docs/SECURITY-BASELINE.md for threat model, residual risks and release gates. These controls have not yet been independently tested or verified in deployment.
 
 ## Product principles
 
