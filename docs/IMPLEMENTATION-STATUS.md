@@ -21,7 +21,7 @@ Snapshot: 2026-12-06. Status reflects committed source, not production deploymen
 | Horoscope / AI / values | Not implemented | Separate engines/questionnaire and privacy review required; values must remain self-declared |
 | Messaging / Family Connect | Not implemented | Mutual-interest state machine, secure chat and scoped family delegation pending |
 | Payments | Not implemented | Gateway, signed webhooks, idempotency, ledger, refunds and reconciliation pending |
-| CI | Configured, not verified | Lint, typecheck, unit tests, PostgreSQL migrations/regression and production build configured; no successful run confirmed |
+| CI | Verified on code commit `52b2473` | GitHub Actions run #223 passed lint, typecheck, unit tests, all migrations, DB regression and production build; CodeQL run #137 passed. This is CI evidence, not staging/UAT or production verification. |
 | Security assurance | Not verified | Integration, E2E, accessibility, performance, penetration and privacy review pending |
 
 ## Latest development increment
@@ -35,6 +35,8 @@ Snapshot: 2026-12-06. Status reflects committed source, not production deploymen
 - Added bounded JSON parsing to profile, preferences and consent writes, with explicit content-type and payload-size errors.
 - Added homepage email OTP sign-in and first-profile onboarding; visibility defaults to private and discovery remains opt-in.
 - MFA enrollment now requires a recent sign-in and cannot repeatedly reset an active pending enrollment.
+- Added profile review metadata/event history, member submit-for-review, moderator approval/changes-requested APIs and admin queue; active-profile edits return to review.
+- Added API-backed discovery UI and configured Vitest path aliases; latest CI and CodeQL passed on commit `52b2473`.
 
 ## Security and privacy invariants
 
@@ -46,13 +48,12 @@ Snapshot: 2026-12-06. Status reflects committed source, not production deploymen
 
 ## Next implementation sequence
 
-1. Complete admin role lifecycle, appeals and moderation notifications; verify lockout, recovery-code single-use and replay behavior in integration tests.
-2. Complete horoscope, AI compatibility and self-declared values engines; finish social provider integration, match detail explanations and browser E2E tests. Add notification delivery for profile review outcomes.
-3. Wire remaining member profile, preferences, consent and discovery screens to real APIs.
-4. Implement privacy export/deletion/retention jobs and private media upload scanning.
-5. Implement dimension-specific horoscope, social, AI and self-declared values modules with provenance and consent.
-6. Implement mutual-interest messaging, Family Connect and notification preferences.
-7. Implement payment ledger, signed webhooks, refunds and reconciliation if subscriptions remain in scope.
-8. Run CI, staging migration, API/IDOR/CSRF tests, web/mobile E2E, accessibility, load and independent security review.
+1. Complete admin role lifecycle, appeals and moderation notifications; add integration tests for MFA lockout, recovery-code single-use and replay rejection.
+2. Implement horoscope calculation, official social provider integration, AI compatibility and the optional self-declared values questionnaire with provenance and consent.
+3. Complete match details and end-to-end browser/mobile tests; verify preference explanations and all consent gates.
+4. Implement privacy export, account deletion, retention jobs and private media upload scanning.
+5. Implement mutual-interest messaging, Family Connect and notification preferences.
+6. Implement payment ledger, signed webhooks, refunds and reconciliation if subscriptions remain in scope.
+7. Complete staging deployment, API/IDOR/CSRF tests, accessibility, load testing and independent security review.
 
 Do not report 98% completion or production readiness until every requirement has implementation and passing verification evidence.
