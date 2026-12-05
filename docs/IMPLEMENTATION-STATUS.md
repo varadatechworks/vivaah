@@ -44,14 +44,14 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 ## Security review changes
 
 - Added production-aware CSP, HSTS and baseline browser security headers in Next.js.
-- Added trusted-Origin and JSON content-type checks to OTP request and verification.
-- Added a streaming JSON reader that enforces the 2 KB body limit even without a Content-Length header.
+- Added exact trusted-Origin and JSON content-type checks to OTP request and verification; forwarded-host spoofing is not trusted.
+- Added a streaming JSON reader that enforces the 2 KB body limit even without a Content-Length header; IP throttling ignores client-controlled X-Forwarded-For.
 - Excluded OTP challenges at/over their configured attempt limit from verification selection.
 - Added member session inventory and revoke-all sessions endpoint.
 - Added Dependabot for npm/GitHub Actions and scheduled CodeQL analysis.
 - Added SECURITY-BASELINE.md with threat model, controls, residual risks and production gates.
 
-These are source changes only. Header behavior, reverse-proxy trust, session concurrency, real mail delivery and database behavior must be tested in staging.
+These are source changes only. Header behavior, APP_ORIGIN and trusted edge IP header configuration, session concurrency, real mail delivery and database behavior must be tested in staging.
 
 ## Release blockers and next sequence
 
