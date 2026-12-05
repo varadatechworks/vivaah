@@ -26,8 +26,10 @@ export async function POST(request: Request) {
   const user = await currentUser();
   if (!user) return jsonError(401, "UNAUTHENTICATED", "Please sign in to change consent settings.");
 
-  let body: { purpose?: unknown; scope?: unknown };
-  try { body = await request.json(); } catch { return jsonError(400, "INVALID_JSON", "Please submit a valid request."); }
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return jsonError(415, "UNSUPPORTED_MEDIA_TYPE", "Submit the request as JSON.");
+  const parsed = await readJsonLimited<{ purpose?: unknown; scope?: unknown }>(request, 4096);
+  if (!parsed.ok) return jsonError(parsed.tooLarge ? 413 : 400, parsed.tooLarge ? "REQUEST_TOO_LARGE" : "INVALID_JSON", "Submit valid consent settings.");
+  const body = parsed.value;
   if (typeof body.purpose !== "string" || !PURPOSES.has(body.purpose)) {
     return jsonError(400, "INVALID_PURPOSE", "Choose a supported consent purpose.");
   }
