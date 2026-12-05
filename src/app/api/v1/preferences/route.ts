@@ -1,5 +1,5 @@
 import { query } from "@/lib/server/db";
-import { jsonError, jsonOk } from "@/lib/server/http";
+import { jsonError, jsonOk, readJsonLimited } from "@/lib/server/http";
 import { hasTrustedOrigin } from "@/lib/server/origin";
 import { currentUser } from "@/lib/server/session";
 
