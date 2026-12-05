@@ -18,7 +18,7 @@ Protect member identity/contact details, profile attributes, private photos, con
 | CSRF | Exact Origin checks for OTP and cookie-authenticated writes | Proxy/CDN and mobile contract tests |
 | Rate limits | OTP destination/IP caps and report account cap | Shared distributed limiter and discovery throttles |
 | Member authorization | Owner-scoped APIs, visibility, consent, mutual block checks | Full IDOR regression matrix |
-| Admin RBAC/MFA | Database role assignments and ranked role resolution; encrypted TOTP secrets (AES-256-GCM), 10-minute enrollment expiry, five-failure/10-minute lockout, atomic replay-counter consumption and 12-hour session step-up | Recovery codes, enrollment UI, role lifecycle workflow, integration verification and access review |
+| Admin RBAC/MFA | Database role assignments and ranked role resolution; encrypted TOTP secrets (AES-256-GCM), 10-minute enrollment expiry, five-failure/10-minute lockout, atomic replay-counter consumption, SHA-256-hashed one-time recovery codes and 12-hour session step-up | Enrollment UI, role lifecycle workflow, integration verification and access review |
 | Moderation | Moderator-only queue/status APIs; resolution note required; access/status audit events | Appeals, notifications, retention and operational controls |
 | Database | Parameterized SQL, FK/check/index constraints and migration tests | Apply migrations, backup/restore and least-privilege role |
 | Supply chain | Dependabot and scheduled CodeQL workflows | Confirm workflow execution, lockfile, SBOM and audit gate |
