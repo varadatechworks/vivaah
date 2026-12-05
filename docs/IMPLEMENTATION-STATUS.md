@@ -10,12 +10,13 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 | Social Connect web | UI prototype committed | Illustrative overlap counts only; no real provider connection |
 | Mobile | Expo UI starter committed | Five tabs; no auth/API integration or device QA |
 | PostgreSQL client | Implemented in source | Pooled server client and transaction helper; database not provisioned or connected |
-| OTP request | Implemented in source | CSPRNG OTP, HMAC digest, five-minute expiry, resend invalidation, email/IP issuance caps, Resend adapter, JSON/content-type/size checks and trusted Origin validation |
-| OTP verification | Implemented in source | Constant-time digest comparison, challenge/email/IP attempt caps, atomic consume, email verification, hashed session creation, attempt guard and trusted Origin validation |
-| Sessions | Implemented in source | HttpOnly/SameSite cookie, Secure in production, SHA-256 token digest, expiry/revocation validation and logout; inventory/revoke-all/recovery pending |
+| OTP request | Implemented in source | CSPRNG OTP, HMAC digest, five-minute expiry, resend invalidation, email/IP caps, Resend adapter, JSON/content-type checks, bounded streaming body reader and trusted Origin validation |
+| OTP verification | Implemented in source | Constant-time digest comparison, challenge/email/IP attempt caps, atomic consume, email verification, hashed session creation, attempt guard, bounded body reader and trusted Origin validation |
+| Sessions | Partial implementation | Hashed opaque sessions, HttpOnly/SameSite/Secure cookie, logout, active-session inventory and revoke-all endpoint; device identification, idle timeout, account recovery and native auth pending |
 | Browser security headers | Configured in source | CSP, HSTS in production, frame denial, nosniff, referrer and permissions policies; deployed response/CSP compatibility not verified |
 | CSRF/login-CSRF | Partial | Trusted Origin checks on OTP request/verification and cookie-authenticated writes; proxy and native-mobile auth tests pending |
-| Rate limiting | Partial | DB-serialized OTP destination/IP caps and account report cap; distributed edge limiter, discovery limits and alerting pending |
+| Rate limiting | Partial | DB-serialized OTP destination/IP caps and account report cap; distributed edge limiter, discovery limits and abuse alerting pending |
+| Dependency security | Configured in source | Dependabot for npm and GitHub Actions; scheduled CodeQL workflow; workflow execution not verified; lockfile/SBOM pending |
 | Profile API | Implemented in source | Authenticated own-profile read/write, field validation, 18+ rule and per-field visibility controls; lifecycle moderation pending |
 | Preference API | Implemented in source | Allow-listed must-have/flexible age, city, country, profession and education criteria |
 | Preference fit | Domain helper + unit tests | Must-have mismatches excluded; hidden/unavailable fields remain unknown; flexible score uses comparable visible fields |
@@ -44,17 +45,19 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 
 - Added production-aware CSP, HSTS and baseline browser security headers in Next.js.
 - Added trusted-Origin and JSON content-type checks to OTP request and verification.
-- Added a declared content-length guard for OTP request bodies.
+- Added a streaming JSON reader that enforces the 2 KB body limit even without a Content-Length header.
 - Excluded OTP challenges at/over their configured attempt limit from verification selection.
-- Added SECURITY-BASELINE.md with threat model, implemented controls, residual risks and production gates.
+- Added member session inventory and revoke-all sessions endpoint.
+- Added Dependabot for npm/GitHub Actions and scheduled CodeQL analysis.
+- Added SECURITY-BASELINE.md with threat model, controls, residual risks and production gates.
 
-These are source changes only. Header behavior, reverse-proxy trust, real mail delivery and database concurrency must be tested in staging.
+These are source changes only. Header behavior, reverse-proxy trust, session concurrency, real mail delivery and database behavior must be tested in staging.
 
 ## Release blockers and next sequence
 
 1. Execute CI and fix lint, type, unit-test, migration, SQL regression and production-build failures.
 2. Provision staging PostgreSQL, apply migrations, run API integration/negative tests and verify readiness.
-3. Add a shared distributed rate limiter, session inventory/revoke-all, account recovery and device management.
+3. Add a shared distributed rate limiter, account recovery, session/device labeling and native-mobile authentication contract.
 4. Add admin RBAC/MFA and moderation/appeals before operating a live member community.
 5. Connect web and mobile to real APIs; replace illustrative match data.
 6. Implement remaining matching dimensions with provenance, consent and explainability.
