@@ -1,51 +1,65 @@
 # Implementation status
 
-Snapshot: 2026-11-25. Status reflects committed source, not production deployment.
+Snapshot: 2026-12-05. Status reflects committed source, not production deployment.
 
 | Area | State | Evidence / gap |
 |---|---|---|
-| Product BRD | Baseline | Five dimensions and Social Connect privacy requirements documented |
-| Architecture | Baseline | Domain/security boundaries documented; full threat model and DPIA pending |
+| Product BRD | Baseline | Five independent matching dimensions and Social Connect privacy requirements documented |
+| Architecture | Baseline | Domain/security boundaries documented; threat model recorded in SECURITY-BASELINE; DPIA pending |
 | Premium web | UI prototype committed | Responsive editorial UI; not yet wired to real APIs |
 | Social Connect web | UI prototype committed | Illustrative overlap counts only; no real provider connection |
 | Mobile | Expo UI starter committed | Five tabs; no auth/API integration or device QA |
 | PostgreSQL client | Implemented in source | Pooled server client and transaction helper; database not provisioned or connected |
-| OTP request | Implemented in source | Six-digit CSPRNG OTP, HMAC digest, five-minute expiry, resend invalidation, email-serialized issuance, destination/IP rate checks, Resend delivery adapter |
-| OTP verification | Implemented in source | Constant-time digest comparison, per-challenge and aggregate email/IP attempt caps, atomic challenge consumption, email verification timestamp and hashed session creation |
-| Sessions | Implemented in source | HttpOnly cookie, SHA-256 token digest, expiry/revocation validation, logout |
-| Authentication hardening | Partial | Same-origin Origin enforcement, SameSite/HttpOnly cookies, email/IP rate caps and security audit events; recovery, session/device management and penetration testing remain |
-| Profile API | Implemented in source | Authenticated own-profile read/write, field validation, 18+ rule and per-field visibility controls; lifecycle moderation and completion workflow pending |
+| OTP request | Implemented in source | CSPRNG OTP, HMAC digest, five-minute expiry, resend invalidation, email/IP issuance caps, Resend adapter, JSON/content-type/size checks and trusted Origin validation |
+| OTP verification | Implemented in source | Constant-time digest comparison, challenge/email/IP attempt caps, atomic consume, email verification, hashed session creation, attempt guard and trusted Origin validation |
+| Sessions | Implemented in source | HttpOnly/SameSite cookie, Secure in production, SHA-256 token digest, expiry/revocation validation and logout; inventory/revoke-all/recovery pending |
+| Browser security headers | Configured in source | CSP, HSTS in production, frame denial, nosniff, referrer and permissions policies; deployed response/CSP compatibility not verified |
+| CSRF/login-CSRF | Partial | Trusted Origin checks on OTP request/verification and cookie-authenticated writes; proxy and native-mobile auth tests pending |
+| Rate limiting | Partial | DB-serialized OTP destination/IP caps and account report cap; distributed edge limiter, discovery limits and alerting pending |
+| Profile API | Implemented in source | Authenticated own-profile read/write, field validation, 18+ rule and per-field visibility controls; lifecycle moderation pending |
 | Preference API | Implemented in source | Allow-listed must-have/flexible age, city, country, profession and education criteria |
-| Preference fit | Domain helper + unit tests committed | Must-have mismatches excluded; hidden/unavailable fields remain unknown; flexible score uses comparable visible fields |
+| Preference fit | Domain helper + unit tests | Must-have mismatches excluded; hidden/unavailable fields remain unknown; flexible score uses comparable visible fields |
 | Generic consent API | Implemented in source | Allow-listed purposes, scope receipts, history and owner-only withdrawal |
-| Social category consent | Implemented in source | Per-category grant/withdraw, active-only uniqueness and security audit events; downstream deletion jobs pending |
-| Social overlap API | Implemented in source | Requires mutual category consent, active candidate profile and no block either way; real provider ingestion and integration tests pending |
-| Candidate discovery API | Implemented in source | Returns only active profiles with discovery consent and explicit discoverability; visibility-gated fields and preference fit are applied; remaining dimensions not integrated |
-| Match detail API | Implemented in source | Visibility-gated profile projection after active-profile, discovery-consent and bidirectional block checks |
-| Match feedback API | Implemented in source | Authenticated viewed/shortlisted/interested/passed events with candidate eligibility and block checks |
-| Member blocking | Implemented in source | Authenticated block/unblock operations; discovery and match detail respect either-direction blocks |
-| Member reporting | Implemented in source | Category-validated reports persisted to moderation queue with account daily cap; admin case management pending |
-| Matching engine | Domain helper + unit tests committed | Weighted consent-aware aggregation; no database discovery/ranking integration |
-| Social overlap helper | Domain helper + unit tests committed | Mutual consent and de-duplication tests committed |
-| Database schema | Migrations committed | Core, identity/session, contact verification, consent lifecycle and member safety schemas; CI migration execution not yet observed |
-| Liveness/readiness | Implemented in source | /api/health and DB/config-aware /api/ready; not exercised in deployment |
-| CI workflow | Committed | Lint, typecheck, unit tests, PostgreSQL 16 migrations/regression test and production build configured; workflow result not yet observed |
-| Social providers | Not implemented | Official provider app review, approved scopes, OAuth adapters and deletion lifecycle required |
-| Horoscope / AI / values | Not implemented | Domain engines, user controls and privacy review required; Values must remain self-declared |
-| Match ranking / messaging | Not implemented | Dimension-specific ranking integration, interest state machine, chat, abuse prevention and notifications required |
-| Family Connect | Not implemented | Family permissions, member privacy and controlled invitation workflow required |
-| Payments/subscriptions | Not implemented | Gateway integration, idempotency, ledger, refunds and reconciliation required |
-| Admin/moderation/safety | Not implemented | RBAC, verification, reporting, blocking, appeals and audit console required |
-| Automated tests | Partial foundation | Unit tests and SQL regression script committed; no executed CI, DB integration, API, E2E, accessibility or security tests yet |
-| Build/device verification | Not verified | Dependencies not installed in this environment; Next build, Expo build and Android/iOS device QA not run |
+| Social category consent | Implemented in source | Per-category grant/withdraw and audit events; downstream deletion jobs pending |
+| Social overlap API | Implemented in source | Mutual category consent, active candidate profile and bidirectional block checks; provider ingestion pending |
+| Candidate discovery API | Implemented in source | Active, discoverable profiles with discovery consent; visibility-aware fields and preference fit; remaining dimensions not integrated |
+| Match detail and feedback | Implemented in source | Visibility, discovery eligibility and block checks |
+| Member blocking | Implemented in source | Authenticated block/unblock; discovery and detail respect either-direction blocks |
+| Member reporting | Implemented in source | Category-validated reports persisted to moderation queue with account cap; admin case management pending |
+| Matching helpers | Unit-tested source | Consent-aware aggregate and social overlap helpers; no full database ranking integration |
+| Database schema | Migrations committed | Core, identity/session, contact verification, consent lifecycle and member safety; CI migration execution not observed |
+| Liveness/readiness | Implemented in source | Health and DB/config-aware readiness routes; deployment not exercised |
+| CI workflow | Committed | Lint, typecheck, unit tests, PostgreSQL migrations/regression and production build configured; successful run not verified |
+| Security documentation | Added | Threat model, controls, residual risks and production gates in SECURITY-BASELINE.md |
+| Social providers | Not implemented | Provider review, approved scopes, OAuth adapters and deletion lifecycle required |
+| Horoscope / AI / values | Not implemented | Engines, user controls and privacy review required; Values must remain self-declared |
+| Ranking / messaging | Not implemented | Dimension ranking, interest state machine, chat, abuse prevention and notifications required |
+| Family Connect | Not implemented | Delegation, member privacy and invitations required |
+| Payments/subscriptions | Not implemented | Gateway, idempotency, ledger, refunds and reconciliation required |
+| Admin/moderation | Partial | Member block/report primitives exist; RBAC, MFA, case management, appeals and audit console pending |
+| Automated tests | Partial | Unit and SQL regression tests committed; no successful CI, DB integration, API, E2E, accessibility or security run verified |
+| Build/device verification | Not verified | Next build, Expo build and Android/iOS device QA not run |
 
-## Immediate release blockers
+## Security review changes
 
-1. Configure a real PostgreSQL database, apply migrations 0001–0004, and run the SQL regression script.
-2. Configure Resend sender verification and strong secrets; run OTP request/verify/logout negative tests.
-3. Execute CI and fix all lint, type, unit-test and build failures.
-4. Add CSRF defense appropriate to the deployment topology, robust rate limiting, account recovery and session management.
-5. Implement profile completion/moderation, dimension ranking and provider OAuth only after reviewing official scopes and terms.
-6. Complete privacy impact review, retention/deletion workflows, security testing and operational monitoring.
+- Added production-aware CSP, HSTS and baseline browser security headers in Next.js.
+- Added trusted-Origin and JSON content-type checks to OTP request and verification.
+- Added a declared content-length guard for OTP request bodies.
+- Excluded OTP challenges at/over their configured attempt limit from verification selection.
+- Added SECURITY-BASELINE.md with threat model, implemented controls, residual risks and production gates.
 
-Do not report production readiness or a completion percentage until CI, database, API, E2E, mobile and security evidence exists. A committed implementation is not the same as a verified running feature.
+These are source changes only. Header behavior, reverse-proxy trust, real mail delivery and database concurrency must be tested in staging.
+
+## Release blockers and next sequence
+
+1. Execute CI and fix lint, type, unit-test, migration, SQL regression and production-build failures.
+2. Provision staging PostgreSQL, apply migrations, run API integration/negative tests and verify readiness.
+3. Add a shared distributed rate limiter, session inventory/revoke-all, account recovery and device management.
+4. Add admin RBAC/MFA and moderation/appeals before operating a live member community.
+5. Connect web and mobile to real APIs; replace illustrative match data.
+6. Implement remaining matching dimensions with provenance, consent and explainability.
+7. Implement provider OAuth after current terms/scope review; implement deletion/export and retention jobs.
+8. Add private media upload/scanning, messaging safety, Family Connect and payment controls.
+9. Complete E2E, accessibility, performance, penetration, privacy/legal and operational drills.
+
+Do not report 98% completion or production readiness until requirements are traced to implementation and verified test/deployment evidence.
