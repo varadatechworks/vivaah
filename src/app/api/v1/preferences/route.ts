@@ -48,8 +48,10 @@ export async function PUT(request: Request) {
   if (!hasTrustedOrigin(request)) return jsonError(403, "UNTRUSTED_ORIGIN", "This request could not be verified.");
   const user = await currentUser();
   if (!user) return jsonError(401, "UNAUTHENTICATED", "Please sign in to update your preferences.");
-  let body: { mustHave?: unknown; flexible?: unknown };
-  try { body = await request.json(); } catch { return jsonError(400, "INVALID_JSON", "Please submit a valid request."); }
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return jsonError(415, "UNSUPPORTED_MEDIA_TYPE", "Submit the request as JSON.");
+  const parsed = await readJsonLimited<{ mustHave?: unknown; flexible?: unknown }>(request, 8192);
+  if (!parsed.ok) return jsonError(parsed.tooLarge ? 413 : 400, parsed.tooLarge ? "REQUEST_TOO_LARGE" : "INVALID_JSON", "Submit valid preferences.");
+  const body = parsed.value;
   if (!validPreferenceSet(body.mustHave ?? {}) || !validPreferenceSet(body.flexible ?? {})) {
     return jsonError(400, "INVALID_PREFERENCES", "Use supported preference fields and valid values.");
   }
