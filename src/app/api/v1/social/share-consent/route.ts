@@ -1,5 +1,5 @@
 import { query, transaction } from "@/lib/server/db";
-import { jsonError, jsonOk } from "@/lib/server/http";
+import { jsonError, jsonOk, readJsonLimited } from "@/lib/server/http";
 import { hasTrustedOrigin } from "@/lib/server/origin";
 import { currentUser } from "@/lib/server/session";
 
@@ -27,8 +27,10 @@ export async function PUT(request: Request) {
   if (!hasTrustedOrigin(request)) return jsonError(403, "UNTRUSTED_ORIGIN", "This request could not be verified.");
   const user = await currentUser();
   if (!user) return jsonError(401, "UNAUTHENTICATED", "Please sign in to change Social Connect settings.");
-  let body: { category?: unknown; enabled?: unknown };
-  try { body = await request.json(); } catch { return jsonError(400, "INVALID_JSON", "Please submit a valid request."); }
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return jsonError(415, "UNSUPPORTED_MEDIA_TYPE", "Submit the request as JSON.");
+  const parsed = await readJsonLimited<{ category?: unknown; enabled?: unknown }>(request, 2048);
+  if (!parsed.ok) return jsonError(parsed.tooLarge ? 413 : 400, parsed.tooLarge ? "REQUEST_TOO_LARGE" : "INVALID_JSON", "Submit valid Social Connect settings.");
+  const body = parsed.value;
   if (typeof body.category !== "string" || !CATEGORIES.has(body.category) || typeof body.enabled !== "boolean") {
     return jsonError(400, "INVALID_INPUT", "Choose a valid category and sharing setting.");
   }
