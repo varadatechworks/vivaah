@@ -23,8 +23,8 @@ Trust boundaries:
 | Error/cache handling | JSON API helpers return no-store; generic authentication errors avoid revealing account/code state | API negative tests and log review |
 | Authentication | Six-digit CSPRNG email OTP, HMAC digest with server pepper, short expiry, resend invalidation, attempt caps, atomic consume, bounded 2 KB streaming JSON reader | Real Resend + DB end-to-end tests |
 | Session | Opaque random token, SHA-256 digest in DB, HttpOnly/SameSite cookie, Secure in production, expiry/revocation checks, active session listing and revoke-all | Session rotation, multi-device and cookie tests; no device labels yet |
-| CSRF/login-CSRF | Same-origin Origin check on OTP request/verification and cookie-authenticated state-changing APIs | Proxy/deployment origin tests; native-mobile auth contract |
-| Rate limiting | DB-serialized OTP destination/IP issuance caps and aggregate verification caps; report account cap | Distributed abuse tests; shared edge limiter for all endpoints |
+| CSRF/login-CSRF | Exact Origin comparison against APP_ORIGIN (or request origin) on OTP request/verification and cookie-authenticated state-changing APIs; forwarded-host is not trusted | Configure APP_ORIGIN behind proxies and verify trusted edge headers; native-mobile auth contract |
+| Rate limiting | DB-serialized OTP destination/IP issuance caps and aggregate verification caps; report account cap; client-controlled X-Forwarded-For is ignored | Distributed abuse tests; shared edge limiter for all endpoints |
 | Authorization | Owner-scoped profile/preferences/consents; discovery and Social Connect enforce active profile, consent and block state | Automated cross-account authorization tests |
 | Privacy | Field-level profile visibility, separate provider/category permissions, mutual category consent; no sensitive inference from social data | Data-flow review and deletion propagation |
 | Input validation | Allow-lists, domain validation, bounded OTP body and report description | Uniform body limits on all endpoints, schema validation and fuzz tests |
