@@ -1,6 +1,6 @@
 # Vivaah AI — Security baseline and threat model
 
-Version 1.2 | Updated 2026-12-05 | Engineering working document
+Version 1.3 | Updated 2026-12-06 | Engineering working document
 
 This document records source controls and remaining release work. It is not a penetration-test report, legal opinion or security certification.
 
@@ -13,13 +13,13 @@ Protect member identity/contact details, profile attributes, private photos, con
 | Control | Current source implementation | Remaining verification |
 |---|---|---|
 | Browser headers | CSP, HSTS in production, frame denial, nosniff, referrer and permissions policies | Deployed response/CSP tests |
-| OTP | CSPRNG email OTP, HMAC digest, expiry, resend invalidation, attempt caps, atomic consume, bounded JSON | Real provider/database integration |
+| OTP | CSPRNG email OTP, HMAC digest, expiry, resend invalidation, attempt caps, atomic consume, bounded JSON parsing on authentication, profile, preference and consent writes | Real provider/database integration |
 | Session | Opaque random token, SHA-256 digest, HttpOnly/SameSite/Secure cookie, expiry/revocation, session inventory and revoke-all | Idle timeout, device labels, recovery and native auth |
 | CSRF | Exact Origin checks for OTP and cookie-authenticated writes | Proxy/CDN and mobile contract tests |
 | Rate limits | OTP destination/IP caps and report account cap | Shared distributed limiter and discovery throttles |
 | Member authorization | Owner-scoped APIs, visibility, consent, mutual block checks | Full IDOR regression matrix |
-| Admin RBAC/MFA | Database role assignments and ranked role resolution; encrypted TOTP secrets (AES-256-GCM), 10-minute enrollment expiry, five-failure/10-minute lockout, atomic replay-counter consumption, SHA-256-hashed one-time recovery codes and 12-hour session step-up | Enrollment UI, role lifecycle workflow, integration verification and access review |
-| Moderation | Moderator-only queue/status APIs; resolution note required; access/status audit events | Appeals, notifications, retention and operational controls |
+| Admin RBAC/MFA | Database role assignments and ranked role resolution; encrypted TOTP secrets (AES-256-GCM), fresh-sign-in enrollment guard, 10-minute enrollment expiry, five-failure/10-minute lockout, atomic replay-counter consumption, SHA-256-hashed one-time recovery codes, fresh-MFA-gated recovery rotation and 12-hour session step-up; initial admin setup/queue UI | Role lifecycle workflow, integration verification and access review |
+| Moderation | Moderator-only queue/status APIs and initial queue UI; resolution note required; access/status audit events | Appeals, notifications, retention and operational controls |
 | Database | Parameterized SQL, FK/check/index constraints and migration tests | Apply migrations, backup/restore and least-privilege role |
 | Supply chain | Dependabot and scheduled CodeQL workflows | Confirm workflow execution, lockfile, SBOM and audit gate |
 
@@ -37,14 +37,14 @@ Protect member identity/contact details, profile attributes, private photos, con
 | Social OAuth abuse | State + PKCE, redirect allow-list, minimum scopes, encrypted tokens | Not implemented |
 | Malicious uploads | Size/type allow-list, scanning, image re-encode, private storage | Not implemented |
 | Payment spoof/replay | Signature verification, timestamp tolerance, idempotency, ledger | Not implemented |
-| Admin/insider misuse | RBAC, MFA/step-up, least privilege, audit, review | RBAC, audit and TOTP step-up source added; recovery and operational verification pending |
+| Admin/insider misuse | RBAC, MFA/step-up, least privilege, audit, review | RBAC, audit, TOTP step-up, one-time recovery and initial admin UI source added; integration and operational verification pending |
 | Privacy misuse | Purpose-bound consent, withdrawal propagation, export/deletion/retention | Partial |
 
 ## Mandatory engineering rules
 
 1. Never store raw OTPs, session tokens, OAuth tokens, payment secrets or passwords in logs/database fields.
 2. Never trust client-supplied user IDs, roles, consent flags, match scores or payment-success flags.
-3. Use parameterized SQL and validate UUIDs, enums, lengths, numeric bounds and content types.
+3. Use parameterized SQL and validate UUIDs, enums, lengths, numeric bounds, content types and bounded request-body sizes.
 4. Every member-owned resource query must enforce owner/resource authorization and include cross-user tests.
 5. All cookie-authenticated writes require trusted Origin checks; never enable wildcard credentialed CORS.
 6. Private API responses/media must not be shared-cacheable.
