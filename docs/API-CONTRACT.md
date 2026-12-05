@@ -19,7 +19,8 @@ OTP endpoints require same-origin Origin and JSON content type. OTP delivery req
 
 | Method | Endpoint | State |
 |---|---|---|
-| GET/POST | /api/v1/profile | Own profile read/write; 18+ validation and visibility controls |
+| GET/POST | /api/v1/profile | Own profile read/write; 18+ validation, bounded JSON and field visibility; edits to active profiles return to review |
+| POST | /api/v1/profile/submit-for-review | Member submits a complete adult profile for moderator review; event recorded
 | GET | /api/v1/profile/me | Alias |
 | GET/PUT | /api/v1/preferences | Allow-listed must-have/flexible criteria |
 | GET/POST | /api/v1/consents | Scoped grants and history |
@@ -30,7 +31,7 @@ OTP endpoints require same-origin Origin and JSON content type. OTP delivery req
 
 | Method | Endpoint | State |
 |---|---|---|
-| GET | /api/v1/matches | Eligible, discoverable members and preference fit |
+| GET | /api/v1/matches | Eligible, approved, discoverable members and preference fit; no overall score is fabricated |
 | GET | /api/v1/matches/:memberId | Visibility-gated details |
 | POST | /api/v1/matches/:memberId/feedback | Viewed, shortlisted, interested and passed |
 | GET | /api/v1/matches/:memberId/social-overlap?category=pages | Mutual consent and block checks |
@@ -41,14 +42,25 @@ OTP endpoints require same-origin Origin and JSON content type. OTP delivery req
 
 | Method | Endpoint | Minimum role | State |
 |---|---|---|---|
+| GET | /api/v1/admin/me | moderator | Admin role and MFA readiness |
+| POST | /api/v1/admin/mfa/enroll | administrator | Fresh sign-in required; encrypted TOTP setup |
+| POST | /api/v1/admin/mfa/confirm | administrator | Confirms TOTP and issues one-time recovery codes |
+| POST | /api/v1/admin/mfa/verify | administrator | TOTP or one-time recovery code session step-up |
+| POST | /api/v1/admin/mfa/recovery-codes/rotate | support+ | Fresh step-up required; invalidates old recovery codes |
+| GET | /api/v1/admin/profiles | moderator | Approved-role gated profile review queue; minimizes DOB to age |
+| PATCH | /api/v1/admin/profiles/:profileId | moderator | Approve or request changes with required review note |
+
+
+| Method | Endpoint | Minimum role | State |
+|---|---|---|---|
 | GET | /api/v1/admin/reports?status=open&page=1&limit=20 | moderator | Implemented in source; lists case details and records access audit |
 | PATCH | /api/v1/admin/reports/:reportId | moderator | Implemented in source; moves a case to in_review/resolved/rejected with required resolution note |
 
-Roles are stored in admin_role_assignment (super_admin, moderator, support). No role is granted by public API. The initial super-admin must be bootstrapped by an authorized operator after out-of-band identity verification. Admin MFA/step-up authentication, assignment/revocation UI, appeals, notifications and operational review remain mandatory before production moderation use.
+Roles are stored in admin_role_assignment (super_admin, moderator, support). No role is granted by public API. The initial super-admin must be bootstrapped by an authorized operator after out-of-band identity verification. MFA uses encrypted TOTP secrets, five-failure lockout, replay-counter protection and one-time hashed recovery codes. Admin UI exists for MFA setup and moderation/profile review; assignment/revocation workflow, appeals, notifications and operational review remain mandatory before production moderation use.
 
 ## Remaining planned integrations
 
-Social provider OAuth, horoscope calculation, AI compatibility, self-declared Ideology & Values, mutual-interest messaging, Family Connect, media uploads, notifications and payments are not represented as live integrations until provider credentials and end-to-end tests exist.
+Social provider OAuth, horoscope calculation, AI compatibility, self-declared Ideology & Values, mutual-interest messaging, Family Connect, media uploads, notifications and payments are not represented as live integrations until provider credentials and end-to-end tests exist. The homepage, OTP onboarding, member account dashboard and discovery page are implemented as initial web workflows; discovery is gated by profile approval and separate discovery consent.
 
 ## Privacy and security rules
 
