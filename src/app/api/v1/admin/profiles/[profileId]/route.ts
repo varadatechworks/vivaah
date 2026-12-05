@@ -18,10 +18,10 @@ export async function PATCH(request:Request,context:{params:Promise<{profileId:s
   try{
     const result=await transaction(async client=>{
       const updated=await client.query(
-        \`UPDATE member_profile SET lifecycle_state=CASE WHEN $2='approve' THEN 'active' ELSE 'incomplete' END,
+        `UPDATE member_profile SET lifecycle_state=CASE WHEN $2='approve' THEN 'active' ELSE 'incomplete' END,
           reviewed_at=now(),reviewed_by=$3,review_note=$4,updated_at=now()
          WHERE id=$1 AND lifecycle_state='under_review' AND EXISTS (SELECT 1 FROM app_user u WHERE u.id=member_profile.user_id AND u.status='active')
-         RETURNING id,user_id,lifecycle_state,reviewed_at,review_note\`,
+         RETURNING id,user_id,lifecycle_state,reviewed_at,review_note`,
         [profileId,decision,admin.user.id,note.trim()],
       );
       if(!updated.rows[0])return null;
