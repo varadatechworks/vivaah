@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 function encryptionKey(): Buffer {
   const raw = process.env.ADMIN_MFA_ENCRYPTION_KEY;
@@ -48,4 +48,12 @@ export function totpCounterForCode(secret: string, code: unknown, now = Date.now
 }
 export function verifyTotp(secret: string, code: unknown, now = Date.now()): boolean {
   return totpCounterForCode(secret, code, now) !== null;
+}
+
+
+export function generateRecoveryCodes(count = 10): string[] {
+  return Array.from({ length: count }, () => randomBytes(24).toString("hex"));
+}
+export function hashRecoveryCode(code: string): Buffer {
+  return createHash("sha256").update(code.trim().toLowerCase()).digest();
 }
