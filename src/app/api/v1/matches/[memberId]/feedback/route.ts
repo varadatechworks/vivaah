@@ -1,5 +1,5 @@
 import { query } from "@/lib/server/db";
-import { jsonError, jsonOk } from "@/lib/server/http";
+import { jsonError, jsonOk, readJsonLimited } from "@/lib/server/http";
 import { hasTrustedOrigin } from "@/lib/server/origin";
 import { currentUser } from "@/lib/server/session";
 
@@ -15,8 +15,10 @@ export async function POST(request: Request, context: { params: Promise<{ member
   if (!/^[0-9a-f-]{36}$/i.test(memberId) || memberId === viewer.id) {
     return jsonError(400, "INVALID_MEMBER", "The member reference is invalid.");
   }
-  let body: { action?: unknown };
-  try { body = await request.json(); } catch { return jsonError(400, "INVALID_JSON", "Please submit a valid request."); }
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return jsonError(415, "UNSUPPORTED_MEDIA_TYPE", "Submit the request as JSON.");
+  const parsed = await readJsonLimited<{ action?: unknown }>(request, 1024);
+  if (!parsed.ok) return jsonError(parsed.tooLarge ? 413 : 400, parsed.tooLarge ? "REQUEST_TOO_LARGE" : "INVALID_JSON", "Submit a valid match action.");
+  const body = parsed.value;
   if (typeof body.action !== "string" || !ACTIONS.has(body.action)) {
     return jsonError(400, "INVALID_ACTION", "Choose a supported match action.");
   }
