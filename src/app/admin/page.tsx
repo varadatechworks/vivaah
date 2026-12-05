@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArrowLeft, CheckCircle2, ClipboardCopy, KeyRound, LoaderCircle, LockKeyhole, ShieldCheck } from "lucide-react";
 
 type AdminStatus={administrator:boolean;role:string;mfaEnabled:boolean;mfaVerified:boolean};
-type Report={id:string;category:string;description:string;status:string;created_at:string;reporter_email:string;reported_email:string;resolution_note:string|null};\ntype ProfileReview={id:string;display_name:string;age:number;city:string|null;profession:string|null;education:string|null;submitted_at:string;email:string};
+type Report={id:string;category:string;description:string;status:string;created_at:string;reporter_email:string;reported_email:string;resolution_note:string|null};
+type ProfileReview={id:string;display_name:string;age:number;city:string|null;profession:string|null;education:string|null;submitted_at:string;email:string};
 async function request<T>(url:string,init?:RequestInit):Promise<T>{const response=await fetch(url,{...init,cache:"no-store",headers:{"Content-Type":"application/json",...(init?.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data?.error?.message||"The request could not be completed.");return data as T;}
 export default function AdminPage(){
  const [status,setStatus]=useState<AdminStatus|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
