@@ -39,9 +39,9 @@ export async function POST(request: Request) {
         recoveryId = recovery.rows[0]?.id ?? null;
         if (!recoveryId) {
           await client.query(
-            \`UPDATE admin_mfa_factor SET failed_attempts=CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN 1 ELSE LEAST(failed_attempts+1,10) END,
+            `UPDATE admin_mfa_factor SET failed_attempts=CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN 1 ELSE LEAST(failed_attempts+1,10) END,
               locked_until=CASE WHEN (CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN 1 ELSE failed_attempts+1 END)>=5 THEN now()+interval '10 minutes' ELSE NULL END,
-              updated_at=now() WHERE user_id=$1\`,
+              updated_at=now() WHERE user_id=$1`,
             [user.id],
           );
           return "invalid" as const;
@@ -50,9 +50,9 @@ export async function POST(request: Request) {
         counter = totpCounterForCode(decryptTotpSecret(factor), parsed.value.code);
         if (counter === null) {
           await client.query(
-            \`UPDATE admin_mfa_factor SET failed_attempts=CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN 1 ELSE LEAST(failed_attempts+1,10) END,
+            `UPDATE admin_mfa_factor SET failed_attempts=CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN 1 ELSE LEAST(failed_attempts+1,10) END,
               locked_until=CASE WHEN (CASE WHEN locked_until IS NOT NULL AND locked_until<=now() THEN 1 ELSE failed_attempts+1 END)>=5 THEN now()+interval '10 minutes' ELSE NULL END,
-              updated_at=now() WHERE user_id=$1\`,
+              updated_at=now() WHERE user_id=$1`,
             [user.id],
           );
           return "invalid" as const;
@@ -61,9 +61,9 @@ export async function POST(request: Request) {
       }
 
       const session = await client.query(
-        \`UPDATE auth_session SET admin_mfa_verified_at=now()
+        `UPDATE auth_session SET admin_mfa_verified_at=now()
           WHERE token_hash=$1 AND user_id=$2 AND revoked_at IS NULL AND expires_at>now()
-          RETURNING token_hash\`,
+          RETURNING token_hash`,
         [hashSessionToken(token), user.id],
       );
       if (!session.rows.length) return "session_invalid" as const;
