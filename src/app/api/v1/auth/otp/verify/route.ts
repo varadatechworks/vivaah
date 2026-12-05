@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { transaction } from "@/lib/server/db";
-import { jsonError, clientIp } from "@/lib/server/http";
+import { jsonError, clientIp, readJsonLimited } from "@/lib/server/http";
 import { hasTrustedOrigin } from "@/lib/server/origin";
 import { hashSessionToken, newSessionToken, normalizeEmail, requestFingerprint, validOtp, verifyOtp } from "@/lib/server/security";
 import { COOKIE_NAME, sessionCookieOptions } from "@/lib/server/session";
@@ -12,10 +12,11 @@ export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
     return jsonError(415, "UNSUPPORTED_MEDIA_TYPE", "Submit the request as JSON.");
   }
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 2048) return jsonError(413, "REQUEST_TOO_LARGE", "The request is too large.");
-  let body: { email?: unknown; code?: unknown };
-  try { body = await request.json(); } catch { return jsonError(400, "INVALID_JSON", "Please submit a valid request."); }
+  const parsed = await readJsonLimited<{ email?: unknown; code?: unknown }>(request, 2048);
+  if (!parsed.ok) return parsed.tooLarge
+    ? jsonError(413, "REQUEST_TOO_LARGE", "The request is too large.")
+    : jsonError(400, "INVALID_JSON", "Please submit a valid request.");
+  const body = parsed.value;
   const email = normalizeEmail(body.email);
   if (!email || !validOtp(body.code)) return jsonError(400, "INVALID_CODE", "The verification code is invalid or expired.");
   if (!process.env.OTP_PEPPER || process.env.OTP_PEPPER.length < 32) {
