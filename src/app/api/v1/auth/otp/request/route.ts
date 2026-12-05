@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { transaction } from "@/lib/server/db";
 import { sendSignInCode } from "@/lib/server/email";
-import { jsonError, jsonOk, clientIp } from "@/lib/server/http";
+import { jsonError, jsonOk, clientIp, readJsonLimited } from "@/lib/server/http";
 import { hasTrustedOrigin } from "@/lib/server/origin";
 import { generateOtp, hashOtp, normalizeEmail, requestFingerprint } from "@/lib/server/security";
 
@@ -12,10 +12,11 @@ export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
     return jsonError(415, "UNSUPPORTED_MEDIA_TYPE", "Submit the request as JSON.");
   }
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 2048) return jsonError(413, "REQUEST_TOO_LARGE", "The request is too large.");
-  let body: { email?: unknown };
-  try { body = await request.json(); } catch { return jsonError(400, "INVALID_JSON", "Please submit a valid request."); }
+  const parsed = await readJsonLimited<{ email?: unknown }>(request, 2048);
+  if (!parsed.ok) return parsed.tooLarge
+    ? jsonError(413, "REQUEST_TOO_LARGE", "The request is too large.")
+    : jsonError(400, "INVALID_JSON", "Please submit a valid request.");
+  const body = parsed.value;
   const email = normalizeEmail(body.email);
   if (!email) return jsonError(400, "INVALID_EMAIL", "Enter a valid email address.");
 
