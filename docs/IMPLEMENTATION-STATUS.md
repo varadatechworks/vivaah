@@ -17,7 +17,7 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 | Social Connect | Partial | Mutual-consent overlap endpoint; provider OAuth/ingestion pending |
 | Member safety | API implemented in source | Block/unblock and report submission |
 | Admin RBAC | Partial implementation | Role assignments and server-side role ranking; encrypted TOTP enrollment/confirmation/session step-up; 10-minute enrollment expiry; five-failure/10-minute lockout; atomic replay-counter consumption; migration 0007 replay guard, migration 0008 hashed one-time recovery codes, fresh-MFA-gated recovery-code rotation and RFC-based unit tests committed. Admin UI, role lifecycle, staging DB execution and successful CI remain pending |
-| Admin moderation | API implemented in source | Moderator-only report queue, status transitions and admin audit events; MFA, assignment UI, appeals and notifications pending |
+| Admin moderation | API implemented in source | Moderator-only report queue, status transitions and admin audit events; MFA step-up enforced in source; assignment UI, appeals and notifications pending |
 | Horoscope / AI / values | Not implemented | Separate engines/questionnaire and privacy review required; values must remain self-declared |
 | Messaging / Family Connect | Not implemented | Mutual-interest state machine, secure chat and scoped family delegation pending |
 | Payments | Not implemented | Gateway, signed webhooks, idempotency, ledger, refunds and reconciliation pending |
