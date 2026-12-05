@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot: 2026-12-05. Status reflects committed source, not production deployment.
+Snapshot: 2026-12-06. Status reflects committed source, not production deployment.
 
 | Area | State | Evidence / remaining gap |
 |---|---|---|
@@ -43,7 +43,8 @@ Snapshot: 2026-12-05. Status reflects committed source, not production deploymen
 
 ## Next implementation sequence
 
-1. Complete admin enrollment/step-up UI, role lifecycle UI, appeals and moderation notifications; verify lockout, recovery-code single-use and replay behavior in integration tests.\n2. Complete member profile edit, partner-preference editor, consent dashboard and discovery UI, with browser E2E tests.
+1. Complete admin enrollment/step-up UI, role lifecycle UI, appeals and moderation notifications; verify lockout, recovery-code single-use and replay behavior in integration tests.
+2. Complete member profile edit, partner-preference editor, consent dashboard and discovery UI, with browser E2E tests.
 3. Wire remaining member profile, preferences, consent and discovery screens to real APIs.
 4. Implement privacy export/deletion/retention jobs and private media upload scanning.
 5. Implement dimension-specific horoscope, social, AI and self-declared values modules with provenance and consent.
