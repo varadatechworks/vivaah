@@ -76,6 +76,11 @@ export async function POST(request: Request) {
 
   try {
     const profile = await transaction(async client => {
+      const previous = await client.query<{ lifecycle_state: string }>(
+        "SELECT lifecycle_state FROM member_profile WHERE user_id=$1 FOR UPDATE",
+        [user.id],
+      );
+      const previousState = previous.rows[0]?.lifecycle_state;
       const result = await client.query(
         `INSERT INTO member_profile
           (user_id, display_name, date_of_birth, city, country_code, profession, education, visibility, lifecycle_state)
@@ -88,9 +93,14 @@ export async function POST(request: Request) {
            profession = EXCLUDED.profession,
            education = EXCLUDED.education,
            visibility = EXCLUDED.visibility,
+           lifecycle_state = CASE WHEN member_profile.lifecycle_state IN ('active','under_review') THEN 'under_review' ELSE member_profile.lifecycle_state END,
+           submitted_at = CASE WHEN member_profile.lifecycle_state IN ('active','under_review') THEN now() ELSE member_profile.submitted_at END,
+           reviewed_at = CASE WHEN member_profile.lifecycle_state IN ('active','under_review') THEN NULL ELSE member_profile.reviewed_at END,
+           reviewed_by = CASE WHEN member_profile.lifecycle_state IN ('active','under_review') THEN NULL ELSE member_profile.reviewed_by END,
+           review_note = CASE WHEN member_profile.lifecycle_state IN ('active','under_review') THEN NULL ELSE member_profile.review_note END,
            updated_at = now()
          RETURNING id, display_name, date_of_birth, city, country_code, profession, education,
-                   lifecycle_state, visibility, created_at, updated_at`,
+                   lifecycle_state, visibility, submitted_at, reviewed_at, review_note, created_at, updated_at`,
         [
           user.id, body.displayName.trim(), body.dateOfBirth ?? null,
           typeof body.city === "string" ? body.city.trim() : null,
@@ -100,6 +110,12 @@ export async function POST(request: Request) {
           JSON.stringify(visibility),
         ],
       );
+      if (previousState === "active" || previousState === "under_review") {
+        await client.query(
+          "INSERT INTO profile_review_event(profile_id,actor_user_id,action,note) VALUES($1,$2,'submitted','Profile details updated; review refreshed.')",
+          [result.rows[0].id,user.id],
+        );
+      }
       return result.rows[0];
     });
     return jsonOk({ profile, message: "Your profile has been saved." });
