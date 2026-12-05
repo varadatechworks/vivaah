@@ -10,7 +10,7 @@ export async function isMfaLocked(userId: string): Promise<boolean> {
 
 export async function recordMfaFailure(userId: string): Promise<void> {
   await query(
-    \`UPDATE admin_mfa_factor
+    `UPDATE admin_mfa_factor
         SET failed_attempts = CASE
               WHEN locked_until IS NOT NULL AND locked_until <= now() THEN 1
               ELSE LEAST(failed_attempts + 1, 10)
@@ -21,7 +21,7 @@ export async function recordMfaFailure(userId: string): Promise<void> {
               ELSE NULL
             END,
             updated_at = now()
-      WHERE user_id = $1\`,
+      WHERE user_id = $1`,
     [userId],
   );
 }
