@@ -5,7 +5,7 @@ Snapshot: 2026-12-06. Status reflects committed source, not production deploymen
 | Area | State | Evidence / remaining gap |
 |---|---|---|
 | Product BRD and architecture | Baseline | Five independent matching dimensions and privacy requirements documented; DPIA pending |
-| Premium web | UI + initial auth/onboarding integration | Responsive editorial homepage; email OTP sign-in and first-profile creation connected to auth/profile APIs; discovery, matching, consent and profile management still need full UI integration |
+| Premium web | UI + member workflows | Responsive editorial homepage; email OTP sign-in, first-profile creation and account dashboard for profile, preferences and consent; full discovery/matching and end-to-end browser QA remain |
 | Mobile | Expo UI starter | Five tabs; auth/API integration and device QA pending |
 | PostgreSQL | Server client and migrations | Pool/transaction helper and migrations 0001–0008 committed; no staging DB execution verified |
 | Authentication | API + initial web flow | Email OTP, bounded body, origin checks, hashed sessions, logout and session inventory/revoke-all; homepage sign-in and profile creation flow connected; account recovery/device labels and browser E2E pending |
@@ -16,8 +16,8 @@ Snapshot: 2026-12-06. Status reflects committed source, not production deploymen
 | Matching | Partial | Preference fit and consent-aware helpers; full dimension ranking and explanations pending |
 | Social Connect | Partial | Mutual-consent overlap endpoint; provider OAuth/ingestion pending |
 | Member safety | API implemented in source | Block/unblock and report submission |
-| Admin RBAC | Partial implementation | Role assignments and server-side role ranking; encrypted TOTP enrollment/confirmation/session step-up; 10-minute enrollment expiry; five-failure/10-minute lockout; atomic replay-counter consumption; migration 0007 replay guard, migration 0008 hashed one-time recovery codes, fresh-MFA-gated recovery-code rotation and RFC-based unit tests committed. Admin UI, role lifecycle, staging DB execution and successful CI remain pending |
-| Admin moderation | API implemented in source | Moderator-only report queue, status transitions and admin audit events; MFA step-up enforced in source; assignment UI, appeals and notifications pending |
+| Admin RBAC | Partial implementation | Role assignments and server-side role ranking; encrypted TOTP enrollment/confirmation/session step-up; 10-minute enrollment expiry; fresh-sign-in enrollment guard; five-failure/10-minute lockout; atomic replay-counter consumption; hashed one-time recovery codes and fresh-MFA-gated rotation. Admin MFA setup UI and moderation queue UI added; role lifecycle, staging DB execution and successful CI remain pending |
+| Admin moderation | API + initial admin UI | Moderator-only report queue, status transitions and admin audit events; MFA step-up enforced; queue and resolution UI added; assignment workflow, appeals, notifications and integration QA pending |
 | Horoscope / AI / values | Not implemented | Separate engines/questionnaire and privacy review required; values must remain self-declared |
 | Messaging / Family Connect | Not implemented | Mutual-interest state machine, secure chat and scoped family delegation pending |
 | Payments | Not implemented | Gateway, signed webhooks, idempotency, ledger, refunds and reconciliation pending |
@@ -43,8 +43,8 @@ Snapshot: 2026-12-06. Status reflects committed source, not production deploymen
 
 ## Next implementation sequence
 
-1. Complete admin enrollment/step-up UI, role lifecycle UI, appeals and moderation notifications; verify lockout, recovery-code single-use and replay behavior in integration tests.
-2. Complete member profile edit, partner-preference editor, consent dashboard and discovery UI, with browser E2E tests.
+1. Complete admin role lifecycle, appeals and moderation notifications; verify lockout, recovery-code single-use and replay behavior in integration tests.
+2. Complete member discovery/matching UI and browser E2E tests; profile, preference and consent dashboards now have initial API-connected screens.
 3. Wire remaining member profile, preferences, consent and discovery screens to real APIs.
 4. Implement privacy export/deletion/retention jobs and private media upload scanning.
 5. Implement dimension-specific horoscope, social, AI and self-declared values modules with provenance and consent.
