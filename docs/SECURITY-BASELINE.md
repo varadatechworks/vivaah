@@ -1,6 +1,6 @@
 # Vivaah AI — Security baseline and threat model
 
-Version 1.0 | Updated 2026-12-05 | Engineering working document
+Version 1.1 | Updated 2026-12-05 | Engineering working document
 
 This document records implemented controls and remaining release work. It is not a penetration-test report, legal opinion, or security certification.
 
@@ -19,16 +19,17 @@ Trust boundaries:
 
 | Control | Current implementation | Verification still required |
 |---|---|---|
-| Transport/browser headers | HTTPS deployment expectation; CSP, HSTS in production, frame denial, nosniff, referrer and permissions policies configured in Next headers | Inspect deployed responses and CSP violations |
+| Transport/browser headers | CSP, HSTS in production, frame denial, nosniff, referrer and permissions policies configured in Next headers | Inspect deployed responses and CSP violations |
 | Error/cache handling | JSON API helpers return no-store; generic authentication errors avoid revealing account/code state | API negative tests and log review |
-| Authentication | Six-digit CSPRNG email OTP, HMAC digest with server pepper, short expiry, resend invalidation, attempt caps, atomic consume | Real Resend + DB end-to-end tests |
-| Session | Opaque random token, SHA-256 digest in DB, HttpOnly/SameSite cookie, Secure in production, expiry/revocation checks | Session rotation/revocation and cookie tests |
-| CSRF/login-CSRF | Same-origin Origin check on OTP request/verification and cookie-authenticated state-changing APIs | Proxy/deployment origin tests; mobile auth contract |
+| Authentication | Six-digit CSPRNG email OTP, HMAC digest with server pepper, short expiry, resend invalidation, attempt caps, atomic consume, bounded 2 KB streaming JSON reader | Real Resend + DB end-to-end tests |
+| Session | Opaque random token, SHA-256 digest in DB, HttpOnly/SameSite cookie, Secure in production, expiry/revocation checks, active session listing and revoke-all | Session rotation, multi-device and cookie tests; no device labels yet |
+| CSRF/login-CSRF | Same-origin Origin check on OTP request/verification and cookie-authenticated state-changing APIs | Proxy/deployment origin tests; native-mobile auth contract |
 | Rate limiting | DB-serialized OTP destination/IP issuance caps and aggregate verification caps; report account cap | Distributed abuse tests; shared edge limiter for all endpoints |
 | Authorization | Owner-scoped profile/preferences/consents; discovery and Social Connect enforce active profile, consent and block state | Automated cross-account authorization tests |
 | Privacy | Field-level profile visibility, separate provider/category permissions, mutual category consent; no sensitive inference from social data | Data-flow review and deletion propagation |
-| Input validation | Allow-lists and domain validation on implemented endpoints; bounded report description | Uniform request byte limits, schema validation and fuzz tests |
+| Input validation | Allow-lists, domain validation, bounded OTP body and report description | Uniform body limits on all endpoints, schema validation and fuzz tests |
 | Database | Parameterized queries, transaction helper, foreign keys/checks/indexes and migration regression SQL | Apply on clean/staging DB; backup/restore drill |
+| Supply chain | Dependabot npm/GitHub Actions update configuration and scheduled CodeQL workflow committed | Verify Actions permissions/runs; lockfile, SBOM and dependency audit gate pending |
 | Secrets | Environment configuration; no production OTP bypass | Secret manager, rotation, leak scanning and deployment review |
 | Audit | Authentication and consent security events; report queue | Tamper resistance, retention policy, admin audit coverage |
 
@@ -37,7 +38,7 @@ Trust boundaries:
 | Threat | Required control | Status |
 |---|---|---|
 | Credential stuffing / OTP brute force | Per-account and per-IP throttles, short OTP TTL, single-use challenges, generic errors, abuse alerting | Partial; edge/distributed limiter and alerting pending |
-| Session theft / fixation | High-entropy opaque tokens, HttpOnly/Secure/SameSite, rotate after auth, revoke on logout, short idle/max lifetime | Partial; session inventory, revoke-all and anomaly detection pending |
+| Session theft / fixation | High-entropy opaque tokens, HttpOnly/Secure/SameSite, rotate after auth, revoke on logout, short idle/max lifetime | Partial; device labels, idle timeout and anomaly detection pending |
 | CSRF and login CSRF | Same-origin Origin validation, SameSite cookie, no permissive credentialed CORS | Source controls added; deployment verification pending |
 | IDOR / horizontal privilege escalation | Server-side owner/resource checks on every read/write; deny-by-default | Partial; broader automated IDOR matrix pending |
 | XSS / clickjacking / MIME sniffing | Output encoding, CSP, frame denial, nosniff, safe rich-text handling | Headers configured; CSP report-only tuning and E2E testing pending |
@@ -73,13 +74,13 @@ Trust boundaries:
 - [ ] PostgreSQL least-privilege user, TLS, encryption-at-rest, backups and successful restore drill.
 - [ ] All migrations run on clean staging DB; regression and rollback procedures exercised.
 - [ ] OTP delivery, expiry, replay, concurrent verification, resend and brute-force tests pass.
-- [ ] Session rotation, logout, revoke-all, expiry and account recovery tested.
+- [ ] Session listing/revocation, expiry and account recovery tested.
 - [ ] Automated IDOR, CSRF, XSS, injection, rate-limit and abuse tests pass.
 - [ ] Admin RBAC/MFA/audit, moderation and appeals implemented before operations launch.
 - [ ] Upload scanning, private media authorization and retention/deletion jobs implemented before photos launch.
 - [ ] Social OAuth reviewed against each provider's current terms/scopes; token encryption and deletion tested.
 - [ ] Payment webhook signatures, replay defense, idempotency, refunds and reconciliation tested before subscriptions launch.
-- [ ] Dependency/SAST/secret scanning, SBOM and vulnerability remediation policy enabled.
+- [ ] Dependency/SAST/secret scanning, lockfile, SBOM and vulnerability remediation policy enabled.
 - [ ] Monitoring, alerting, incident response, breach workflow, support/grievance process and runbooks approved.
 - [ ] Independent penetration test and privacy/legal review completed; no unresolved critical/high findings.
 - [ ] CI, web/mobile E2E, accessibility, performance and UAT evidence attached to release record.
