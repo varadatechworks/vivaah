@@ -26,7 +26,7 @@ export async function POST(request: Request, context: { params: Promise<{ member
   }
 
   try {
-    const recent = await query(
+    const recent = await query<{ count: number }>(
       `SELECT count(*)::int AS count FROM member_report
         WHERE reporter_user_id = $1 AND created_at > now() - interval '24 hours'`,
       [viewer.id],
