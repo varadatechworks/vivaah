@@ -31,7 +31,10 @@ Snapshot: 2026-12-06. Status reflects committed source, not production deploymen
 - Added moderator-only report queue with bounded pagination and access audit.
 - Added moderator-only report status updates with required resolution notes for closure.
 - No public role assignment endpoint; initial super-admin bootstrap is a deliberate operator-controlled SQL action.
-- Extended CI migration loop and updated database/API/security documentation.\n- Added bounded JSON parsing to profile, preferences and consent writes, with explicit content-type and payload-size errors.\n- Added homepage email OTP sign-in and first-profile onboarding; visibility defaults to private and discovery remains opt-in.\n- MFA enrollment now requires a recent sign-in and cannot repeatedly reset an active pending enrollment.
+- Extended CI migration loop and updated database/API/security documentation.
+- Added bounded JSON parsing to profile, preferences and consent writes, with explicit content-type and payload-size errors.
+- Added homepage email OTP sign-in and first-profile onboarding; visibility defaults to private and discovery remains opt-in.
+- MFA enrollment now requires a recent sign-in and cannot repeatedly reset an active pending enrollment.
 
 ## Security and privacy invariants
 
