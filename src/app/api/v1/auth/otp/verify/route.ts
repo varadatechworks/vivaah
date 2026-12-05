@@ -1,12 +1,19 @@
 import { NextResponse } from "next/server";
 import { transaction } from "@/lib/server/db";
 import { jsonError, clientIp } from "@/lib/server/http";
+import { hasTrustedOrigin } from "@/lib/server/origin";
 import { hashSessionToken, newSessionToken, normalizeEmail, requestFingerprint, validOtp, verifyOtp } from "@/lib/server/security";
 import { COOKIE_NAME, sessionCookieOptions } from "@/lib/server/session";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  if (!hasTrustedOrigin(request)) return jsonError(403, "UNTRUSTED_ORIGIN", "This request could not be verified.");
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return jsonError(415, "UNSUPPORTED_MEDIA_TYPE", "Submit the request as JSON.");
+  }
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > 2048) return jsonError(413, "REQUEST_TOO_LARGE", "The request is too large.");
   let body: { email?: unknown; code?: unknown };
   try { body = await request.json(); } catch { return jsonError(400, "INVALID_JSON", "Please submit a valid request."); }
   const email = normalizeEmail(body.email);
@@ -42,6 +49,7 @@ export async function POST(request: Request) {
            FROM auth_otp_challenge
           WHERE channel = 'email' AND destination = $1 AND purpose = 'sign_in'
             AND consumed_at IS NULL AND invalidated_at IS NULL AND expires_at > now()
+            AND attempts < max_attempts
           ORDER BY requested_at DESC LIMIT 1 FOR UPDATE`,
         [email],
       );
