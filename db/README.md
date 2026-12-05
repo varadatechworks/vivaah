@@ -7,6 +7,7 @@ Apply migrations in lexical order using a PostgreSQL database dedicated to the e
 3. `db/migrations/0003_contact_verification_discovery.sql`
 4. `db/migrations/0004_member_safety.sql`
 5. `db/migrations/0005_admin_moderation.sql`
+6. `db/migrations/0006_admin_mfa.sql`
 
 Example:
 
