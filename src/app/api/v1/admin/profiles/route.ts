@@ -8,11 +8,11 @@ export async function GET(request:Request){
   const url=new URL(request.url);
   const limit=Math.min(50,Math.max(1,Number(url.searchParams.get("limit")||20)||20));
   const result=await query(
-    \`SELECT p.id,p.user_id,p.display_name,date_part('year',age(current_date,p.date_of_birth))::int AS age,p.city,p.country_code,p.profession,p.education,p.submitted_at,
+    `SELECT p.id,p.user_id,p.display_name,date_part('year',age(current_date,p.date_of_birth))::int AS age,p.city,p.country_code,p.profession,p.education,p.submitted_at,
             u.email
        FROM member_profile p JOIN app_user u ON u.id=p.user_id
       WHERE p.lifecycle_state='under_review' AND u.status='active'
-      ORDER BY p.submitted_at ASC,p.id ASC LIMIT $1\`,
+      ORDER BY p.submitted_at ASC,p.id ASC LIMIT $1`,
     [limit],
   );
   await query(
