@@ -12,8 +12,8 @@ export async function GET(request: Request) {
   const allowed = new Set(["open", "in_review", "resolved", "rejected", "all"]);
   if (!allowed.has(status)) return jsonError(400, "INVALID_STATUS", "Choose a supported report status.");
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") ?? 20) || 20));
-  const cursor = url.searchParams.get("before");
-  if (cursor && !/^[0-9a-f-]{36}$/i.test(cursor)) return jsonError(400, "INVALID_CURSOR", "The page cursor is invalid.");
+  const page = Math.min(1000, Math.max(1, Number(url.searchParams.get("page") ?? 1) || 1));
+  const offset = (page - 1) * limit;
 
   const result = await query(
     `SELECT r.id, r.category, r.description, r.status, r.created_at,
@@ -24,14 +24,13 @@ export async function GET(request: Request) {
        JOIN app_user reporter ON reporter.id = r.reporter_user_id
        JOIN app_user subject ON subject.id = r.reported_user_id
       WHERE ($1 = 'all' OR r.status = $1)
-        AND ($2::uuid IS NULL OR r.id < $2::uuid)
       ORDER BY r.created_at DESC, r.id DESC
-      LIMIT $3`,
-    [status, cursor, limit],
+      LIMIT $2 OFFSET $3`,
+    [status, limit, offset],
   );
   await query(
     "INSERT INTO admin_audit_event(actor_user_id, action, resource_type, metadata) VALUES ($1, 'report_viewed', 'member_report', $2)",
-    [admin.user.id, { status, count: result.rows.length }],
+    [admin.user.id, { status, page, count: result.rows.length }],
   );
-  return jsonOk({ reports: result.rows, nextCursor: result.rows.length === limit ? result.rows[result.rows.length - 1].id : null });
+  return jsonOk({ reports: result.rows, page, limit });
 }
