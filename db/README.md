@@ -9,6 +9,7 @@ Apply migrations in lexical order using a PostgreSQL database dedicated to the e
 5. `db/migrations/0005_admin_moderation.sql`
 6. `db/migrations/0006_admin_mfa.sql`
 7. `db/migrations/0007_admin_mfa_replay_guard.sql`
+8. `db/migrations/0008_admin_mfa_recovery_codes.sql`
 
 Example:
 
