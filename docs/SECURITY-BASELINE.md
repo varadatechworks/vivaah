@@ -18,7 +18,7 @@ Protect member identity/contact details, profile attributes, private photos, con
 | CSRF | Exact Origin checks for OTP and cookie-authenticated writes | Proxy/CDN and mobile contract tests |
 | Rate limits | OTP destination/IP caps and report account cap | Shared distributed limiter and discovery throttles |
 | Member authorization | Owner-scoped APIs, visibility, consent, mutual block checks | Full IDOR regression matrix |
-| Admin RBAC | Database role assignments and ranked role resolution; no public grant endpoint | MFA/step-up, role lifecycle workflow and access review |
+| Admin RBAC/MFA | Database role assignments and ranked role resolution; encrypted TOTP secrets (AES-256-GCM), 10-minute enrollment expiry, five-failure/10-minute lockout, atomic replay-counter consumption and 12-hour session step-up | Recovery codes, enrollment UI, role lifecycle workflow, integration verification and access review |
 | Moderation | Moderator-only queue/status APIs; resolution note required; access/status audit events | Appeals, notifications, retention and operational controls |
 | Database | Parameterized SQL, FK/check/index constraints and migration tests | Apply migrations, backup/restore and least-privilege role |
 | Supply chain | Dependabot and scheduled CodeQL workflows | Confirm workflow execution, lockfile, SBOM and audit gate |
@@ -37,7 +37,7 @@ Protect member identity/contact details, profile attributes, private photos, con
 | Social OAuth abuse | State + PKCE, redirect allow-list, minimum scopes, encrypted tokens | Not implemented |
 | Malicious uploads | Size/type allow-list, scanning, image re-encode, private storage | Not implemented |
 | Payment spoof/replay | Signature verification, timestamp tolerance, idempotency, ledger | Not implemented |
-| Admin/insider misuse | RBAC, MFA/step-up, least privilege, audit, review | RBAC and audit source added; MFA/step-up still pending |
+| Admin/insider misuse | RBAC, MFA/step-up, least privilege, audit, review | RBAC, audit and TOTP step-up source added; recovery and operational verification pending |
 | Privacy misuse | Purpose-bound consent, withdrawal propagation, export/deletion/retention | Partial |
 
 ## Mandatory engineering rules
@@ -52,7 +52,7 @@ Protect member identity/contact details, profile attributes, private photos, con
 8. Never infer religion, caste, political opinion, health or other sensitive traits from social activity, photos, clothing, names or proxies. Values are optional and self-declared.
 9. Withdrawal must stop new processing and trigger deletion/recalculation workflows.
 10. Grant payment entitlements only after verified server callbacks and ledger reconciliation.
-11. Privileged access requires MFA/step-up, scoped roles, audit and periodic review. Current moderation endpoints are not production-approved until MFA is delivered.
+11. Privileged access requires MFA/step-up, scoped roles, audit and periodic review. Moderation endpoints require verified TOTP step-up; do not approve production use until CI, staging and recovery procedures pass.
 12. Production secrets must use a managed secret store with rotation.
 
 ## Release gates
@@ -64,7 +64,7 @@ Protect member identity/contact details, profile attributes, private photos, con
 - [ ] OTP delivery, expiry, replay, concurrency, resend and brute-force tests pass.
 - [ ] Session revocation, expiry, account recovery and mobile authentication tested.
 - [ ] IDOR, CSRF, XSS, injection, rate-limit and abuse tests pass.
-- [ ] Admin MFA/step-up, role lifecycle, moderation, appeals and audit review complete.
+- [ ] Admin MFA/step-up, recovery, role lifecycle, moderation, appeals and audit review complete.
 - [ ] Upload scanning/private media and deletion jobs complete before photos launch.
 - [ ] Social OAuth terms/scopes, token encryption and disconnect deletion reviewed.
 - [ ] Payment signatures, replay, idempotency, refunds and reconciliation tested before subscriptions.
