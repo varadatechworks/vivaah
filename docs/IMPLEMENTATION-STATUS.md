@@ -5,7 +5,7 @@ Snapshot: 2026-12-06. Status reflects committed source, not production deploymen
 | Area | State | Evidence / remaining gap |
 |---|---|---|
 | Product BRD and architecture | Baseline | Five independent matching dimensions and privacy requirements documented; DPIA pending |
-| Premium web | UI + member workflows | Responsive editorial homepage; email OTP sign-in, first-profile creation and account dashboard for profile, preferences and consent; full discovery/matching and end-to-end browser QA remain |
+| Premium web | UI + member workflows | Responsive editorial homepage; email OTP sign-in, first-profile creation, profile/preferences/consent dashboard and API-connected discovery page; full dimension engines and browser E2E remain |
 | Mobile | Expo UI starter | Five tabs; auth/API integration and device QA pending |
 | PostgreSQL | Server client and migrations | Pool/transaction helper and migrations 0001–0009 committed; no staging DB execution verified |
 | Authentication | API + initial web flow | Email OTP, bounded body, origin checks, hashed sessions, logout and session inventory/revoke-all; homepage sign-in and profile creation flow connected; account recovery/device labels and browser E2E pending |
@@ -13,7 +13,7 @@ Snapshot: 2026-12-06. Status reflects committed source, not production deploymen
 | Rate limiting | Partial | OTP destination/IP caps and report cap; shared distributed limiter and discovery abuse limits pending |
 | Profile/preferences | API + account dashboard | Owner-scoped profile and preference APIs; profile edit/visibility, flexible preference and consent controls; profile submission, moderator review and re-review after active-profile edits; matching requires approval and independent discovery consent |
 | Consent/privacy | API implemented in source | Consent receipts/withdrawal and Social Connect category controls; deletion propagation pending |
-| Matching | Partial | Preference fit and consent-aware helpers; full dimension ranking and explanations pending |
+| Matching | Partial + discovery UI | API-backed member discovery with privacy-gated profile projection, preference-fit explanation, feedback actions and pagination; horoscope, social ingestion, AI and values scoring engines pending |
 | Social Connect | Partial | Mutual-consent overlap endpoint; provider OAuth/ingestion pending |
 | Member safety | API implemented in source | Block/unblock and report submission |
 | Admin RBAC | Partial implementation | Role assignments and server-side role ranking; encrypted TOTP enrollment/confirmation/session step-up; 10-minute enrollment expiry; fresh-sign-in enrollment guard; five-failure/10-minute lockout; atomic replay-counter consumption; hashed one-time recovery codes and fresh-MFA-gated rotation. Admin MFA setup UI, moderation queue UI and member profile review queue added; role lifecycle, staging DB execution and successful CI remain pending |
@@ -44,7 +44,7 @@ Snapshot: 2026-12-06. Status reflects committed source, not production deploymen
 ## Next implementation sequence
 
 1. Complete admin role lifecycle, appeals and moderation notifications; verify lockout, recovery-code single-use and replay behavior in integration tests.
-2. Complete member discovery/matching UI and browser E2E tests; profile, preference and consent dashboards now have initial API-connected screens. Add notification delivery for profile review outcomes.
+2. Complete horoscope, AI compatibility and self-declared values engines; finish social provider integration, match detail explanations and browser E2E tests. Add notification delivery for profile review outcomes.
 3. Wire remaining member profile, preferences, consent and discovery screens to real APIs.
 4. Implement privacy export/deletion/retention jobs and private media upload scanning.
 5. Implement dimension-specific horoscope, social, AI and self-declared values modules with provenance and consent.
